@@ -1671,9 +1671,9 @@ void renderNavigation(MenuModel& model, UiMetrics const& metrics, bool compact) 
     using Key = i18n::TextKey;
     struct Entry { MenuPage page; Key heading = Key::None; };
     constexpr std::array navigation{
-        Entry{Projection, Key::PageSchematics}, Entry{Schematics}, Entry{CreateStructure},
+        Entry{Projection, Key::PageSchematics}, Entry{Schematics}, Entry{Render}, Entry{CreateStructure},
         Entry{Experimental, Key::NavBuild}, Entry{Materials}, Entry{Verification},
-        Entry{Render, Key::NavSettings}, Entry{Hud}, Entry{Hotkeys}, Entry{Interface}
+        Entry{Hud, Key::NavSettings}, Entry{Hotkeys}, Entry{Interface}
     };
     static_assert(navigation.size() + 1 == kMenuPageCount);
     if (compact && !ImGui::BeginCombo("##PageNavigation", pageName(model.page), ImGuiComboFlags_HeightLarge))
