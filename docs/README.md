@@ -1,17 +1,19 @@
-# LHolo documentation index
+# Altematica documentation index
 
-The documents here have different audiences and dates. For current version compatibility, installation, and release status, always start with the [project README](../README.md) and [releases](https://github.com/rometet/LHolo/releases).
+The documents here have different audiences and dates. For current version compatibility, installation, and release status, always start with the [project README](../README.md) and [releases](https://github.com/rometet/Altematica/releases).
 
 ## User guides
 
 - [日本語ガイド](README_JA.md)
 - [English guide](README_EN.md)
 - [简体中文指南](README_ZH_CN.md)
-- [Praxis / LHolo operation guide (JA)](OPERATION_GUIDE_JA.md)
+- [Praxis / Altematica operation guide (JA)](OPERATION_GUIDE_JA.md)
 - [Verifier UI (JA)](VERIFIER_UI_JA.md)
 - [Materials work list (JA)](MATERIALS_WORK_LIST_JA.md)
 
 ## Technical reference
+
+- [Unreleased client features (JA)](UNRELEASED_JA.md)
 
 - [World pack lifecycle (V4)](WorldPackNativeLifecycleV4.md)
 - [World pack GPU ownership](WORLD_PACK_GPU_OWNERSHIP.md)

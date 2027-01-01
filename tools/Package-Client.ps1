@@ -40,7 +40,7 @@ try {
     foreach ($name in 'LICENSE','THIRD_PARTY_NOTICES.md','README.md','CHANGELOG.md') {
         $files[$name] = $name
     }
-    foreach ($name in (git ls-files licenses docs/images/fast-easy-place.gif docs/README_EN.md docs/README_JA.md docs/README_ZH_CN.md docs/LHoloSync.md docs/OPERATION_GUIDE_JA.md SOURCE_BUILD.md DEVELOPMENT.md)) { $files[$name] = $name }
+    foreach ($name in (git ls-files licenses docs/images/logo.png docs/images/alderwick.png docs/images/alderwick-hud.png docs/README.md docs/UNRELEASED_JA.md docs/CLIENT_CHECKS_JA.md docs/README_EN.md docs/README_JA.md docs/README_ZH_CN.md docs/LHoloSync.md docs/OPERATION_GUIDE_JA.md SOURCE_BUILD.md DEVELOPMENT.md)) { $files[$name] = $name }
     if (!$files.Contains('licenses/LeviLamina/COPYING')) {throw 'Missing license inventory'}
     if ((Get-FileHash $files['config.default.json']).Hash -ne (Get-FileHash config.default.json).Hash -or
         (Get-FileHash $files['Altematica.dll']).Hash -ne (Get-FileHash build/windows/x64/release/Altematica.dll).Hash) {

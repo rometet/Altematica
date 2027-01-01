@@ -4,6 +4,7 @@ version = "26.60.3"
 
 [info]
 name = "Altematica"
+logo = "https://raw.githubusercontent.com/rometet/Altematica/main/docs/images/icon.png"
 description = "Aim at the schematic. Easy Place selects the right block from your inventory and helps orient it. Switch to Fast Easy Place for walls and floors. No server mod required."
 tags = ["utility", "visual"]
 

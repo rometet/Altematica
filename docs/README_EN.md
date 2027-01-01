@@ -1,85 +1,68 @@
-# Altematica | English Guide
+![Altematica](images/logo.png)
 
-## From planks to stairs without switching slots by hand
+[日本語](README_JA.md) · [简体中文](README_ZH_CN.md) · [GitHub](https://github.com/rometet/Altematica)
 
-Building a roof from a schematic? Aim at the next block. Easy Place picks the matching material from your inventory and helps line up the block’s orientation, even as you move between planks, stairs and slabs.
+# Build from Java schematics in Minecraft Bedrock
 
-For stairs and doors, Easy Place checks for a supporting face before swapping items. Protect your pickaxe and food slots to keep them out of automatic swaps.
+Project a Litematica `.litematic` or Bedrock `.mcstructure` file into your world on Windows. Aim at the next block and **Easy Place** picks the matching material from your inventory and helps you orient it. Projection and placement assistance work without a server mod.
 
-### Choose how you place blocks
+[**Download for Windows x64**](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip) · [Japanese ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-jp.zip) · [v26.60.3 release notes](https://github.com/rometet/Altematica/releases/tag/v26.60.3)
 
-- Easy Place is the starting point for everyday building, especially when materials and directions change.
-- Fast Easy Place is an optional mode for repetitive walls and floors. When conditions allow, it sends up to four placement requests per tick from one slot. Actual placement rates vary.
-- Range Place fills nearby gaps in the schematic.
+Minecraft Bedrock **1.26.60.05** · LeviLamina Client **26.60.8**
 
-![Fast Easy Place · illustration](images/fast-easy-place.gif)
+![Alderwick Manor with a timber facade on the left and a cyan projection on the right](images/alderwick.png)
 
-### Place your first block
+*The left half is built. The cyan projection shows where the remaining blocks go.*
 
-1. Press Insert and load a .litematic or .mcstructure file.
-2. Select your placement, choose Easy Place and review the experimental feature prompt.
-3. Protect the slots you want to keep. Aim at a projected block and use the place control.
+## From roof stairs to whole floors
 
-Switch modes manually as you build. Placement assistance works client-side. Check your server’s rules before using it. Only schematic sharing requires LHoloSyncServer. Praxis adds HUD and hotkey controls.
+| Building task | Mode | What happens |
+| --- | --- | --- |
+| Alternate planks, stairs and slabs | **Easy Place** | Aim and place one block at a time. Protect your tool and food slots from automatic swaps. |
+| Extend a wall or floor | **Fast Easy Place** | Switch manually to send up to four placement requests per tick from one slot when conditions allow. |
+| Fill gaps nearby | **Range Place** | Place missing blocks within reach of the schematic area. |
 
-> [v26.60.3](https://github.com/rometet/Altematica/releases/tag/v26.60.3) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
+Placement helpers are experimental. The world or server determines which requests succeed. Check server rules before using them.
 
-**Upgrading from LHolo** — Close Minecraft and move the old `mods/LHolo` folder outside `mods`. Install one ZIP, then copy only `config` and `schematics` into `mods/Altematica/`. When upgrading from v26.60.0, close the game, move `mods/Altematica/LHolo.dll` outside the mods folder, and install the new `Altematica.dll` and manifest together. Use [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) or later for integration. The English and Japanese downloads differ only in first-run language. Existing settings take priority. Both `Altematica` and `LHolo` open the menu in chat.
+## Track progress and plan your next supply run
 
-[日本語 / Project Home](../README.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/Altematica/releases)
+![Japanese HUD showing build progress on the left and missing materials on the right](images/alderwick-hud.png)
 
-**Altematica** is a client-side schematic projection and building-assistance mod for Minecraft Bedrock Edition on Windows, built on [LeviLamina Client](https://github.com/LiteLDev/LeviLamina). It supports Bedrock `.mcstructure` and Java Litematica `.litematic` files.
+The manor is **52% complete**. The list on the right shows **4,971 blocks across 14 types** still needed. For spruce planks alone, that’s 1,063 blocks, or 16 full stacks plus 39. The screenshot uses the Japanese interface.
 
-## Installation
+## Install and place your first block
 
-1. Set up the matching Windows Minecraft and LeviLamina Client versions.
-2. Download the appropriate Windows x64 client ZIP from [Releases](https://github.com/rometet/Altematica/releases).
-3. Close Minecraft, back up any existing `mods/Altematica` folder, then extract the ZIP so that `mods/Altematica/Altematica.dll` exists inside the selected Minecraft instance.
-4. Enter a world and press **`Insert`**, or type `Altematica` in chat, to open the menu.
+1. Match your Minecraft and [LeviLamina Client](https://github.com/LiteLDev/LeviLamina) versions above, or find a [compatible release](https://github.com/rometet/Altematica/releases). If upgrading, read the migration notes below first.
+2. Close Minecraft. Extract one ZIP into the instance’s `mods/` folder. Check for `mods/Altematica/Altematica.dll`. The ZIPs differ only in their first-run language.
+3. Enter a world. Press **`Insert`** or type `Altematica` or `LHolo` in chat. Open **Files** and load your schematic.
+4. Select it in **Placements**. Use **Transform** to move, rotate or mirror it. Check **Materials** for missing supplies.
+5. Review the experimental settings, select **Easy Place** and protect any slots you want to keep. Aim at a projected block and use the place control.
 
-## Features
+## Check your build
 
-| Feature | Description |
-| --- | --- |
-| Schematic projection | Load `.mcstructure` and `.litematic` files |
-| Placement & transforms | Move, rotate, mirror, slice layers, and manage multiple placements |
-| Block verification | Find missing, wrong-type, wrong-state, and extra blocks |
-| Material lists & HUD | Check required materials and building progress |
-| Display settings | Adjust opacity, comparison colors, outlines, and layers |
-| Experimental helpers | Manual placement, Easy Place, range placement, and material fetching |
-| Structure export | Export a selected region as `.mcstructure` |
-
-**Verification colors:** Blue = missing; Red = wrong block type; Yellow = wrong orientation/state; Magenta = extra block.
-
-## Quick start
-
-1. Press **`Insert`** in a world.
-2. Use **「ファイル」 (Files)** to browse and load a schematic.
-3. Select the placement in **「配置」 (Placements)** and adjust coordinates, rotation, or mirroring in **「変形」 (Transform)**.
-4. Use **「検証」 (Verifier)** and **「材料」 (Materials)** to track progress.
+Open **Verifier** to find 🔵 missing blocks, 🔴 wrong blocks, 🟡 incorrect orientation or state, and 🟣 extra blocks. Adjust opacity or show one layer at a time to see inside a build. If the projection looks wrong, try disabling **Vibrant Visuals**.
 
 | Action | Default shortcut |
 | --- | --- |
-| Toggle menu | `Insert` |
 | Move horizontally | `Ctrl + Arrow keys` |
-| Move up/down | `Shift + ↑ / ↓` |
+| Move vertically | `Shift + ↑ / ↓` |
 | Change visible layer | `Alt + ↑ / ↓` |
-| Move along view direction | `Alt + Mouse wheel` (modifier is rebindable, Alt by default) |
+| Move along your view | `Alt + Mouse wheel` |
 
-Shortcuts can be changed in the menu. Existing saved settings take precedence over these defaults. This edition defaults to Japanese and has a centered menu; other interface languages are available.
+Saved key bindings take priority. You can manage multiple placements and export a selected area as `.mcstructure`.
 
-## Experimental: Silent Material Grab
+## Materials and multiplayer
 
-Starting with ja.12, you can enable **Silent Material Grab** under the Experimental tab (OFF by default). While a schematic shows missing materials, hold **`Alt` and right-click a chest** containing needed items to attempt a material transfer. No server-side add-on or manual marker file is required. Turn the setting OFF to restore ordinary chest interaction.
+- **Silent Material Grab** is off by default. Enable it in the experimental settings, then hold `Alt` and right-click a chest to fetch missing supplies. It prioritizes existing stacks. Test with inexpensive items first. Disable it to restore normal chest interaction.
+- Only [sharing schematics and placements](LHoloSync.md) requires LHoloSyncServer. [Praxis v0.1.7-rc.5 or later](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) adds HUD and hotkey controls.
 
-Some storage types and servers have not been verified. Test with inexpensive items first and respect server rules when using experimental building helpers.
+## Upgrading
 
-## Notes
+Close Minecraft and back up your mod folder. Keep `config` and `schematics`. Existing language settings take priority.
 
-- Disable **Vibrant Visuals** if it interferes with projected rendering.
-- The projection itself is client-only. Real block placement and item transfers are still controlled by the world/server.
-- Back up important worlds before using prereleases. Screenshots from older Altematica versions may not represent this edition's current UI.
+- **From LHolo** — Move `mods/LHolo` outside `mods`. Install Altematica and copy only `config` and `schematics` into `mods/Altematica/`.
+- **From v26.60.0** — Move `mods/Altematica/LHolo.dll` outside `mods`. Install the new `Altematica.dll` and `manifest.json` together.
 
-[Changelog](../CHANGELOG.md) · [Source/build information](../SOURCE_BUILD.md) · [License](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
+Based on [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo), maintained by rometet.
 
-This edition is maintained by rometet and based on [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo). Only [shared schematics](LHoloSync.md) require LHoloSyncServer.
+[Changelog](../CHANGELOG.md) · [Build from source](../SOURCE_BUILD.md) · [GPL v3](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
