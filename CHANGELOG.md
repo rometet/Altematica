@@ -1,5 +1,9 @@
 # Changelog
 
+## Altematica v26.60.2 (2027-01-01)
+
+- Updated the lip catalog description and multilingual guides. Added a Fast Easy Place illustration and a comparison with LHolo. No gameplay changes.
+
 ## Altematica v26.60.1 (2027-01-01)
 
 - The client now ships as Altematica.dll. Existing lholo_* exports and saved files remain compatible. Update Praxis to v0.1.7-rc.5 for integration.

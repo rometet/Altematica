@@ -1,28 +1,39 @@
 # Altematica（アルテマティカ）
 
-Minecraft Bedrock Edition で設計図をワールドに重ね、置き間違いと不足材料を確認しながら建築できる Windows 向け Mod です。Bedrock の `.mcstructure` と Java 版 Litematica の `.litematic` に対応しています。
+**設計図に沿って連続設置。道具や食料のホットバー枠はそのまま。**
 
-[**日本語版 ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.1/Altematica-client-windows-x64-jp.zip) · [**English ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.1/Altematica-client-windows-x64-en.zip) · [リリースノート](https://github.com/rometet/Altematica/releases/tag/v26.60.1) · [導入方法](#導入方法) · [基本操作](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
+Minecraft Bedrock で、Java 版 Litematica のように設計図を重ねて建築できる Windows 向け Mod です。手持ちの材料を自動で選び、保護した枠を避けて持ち替えます。**投影・検証・設置支援はサーバー側 Mod 不要**です。
 
-**旧 LHolo から移行する場合**　Minecraft を終了し、旧 `mods/LHolo` を丸ごと `mods` の外へ退避してください。新しい ZIP を 1 つだけ展開し、旧フォルダーから `config` と `schematics` を `mods/Altematica/` へコピーします。旧 DLL や manifest はコピーしないでください。
+[**日本語版 ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.2/Altematica-client-windows-x64-jp.zip) · [**English ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.2/Altematica-client-windows-x64-en.zip) · [リリースノート](https://github.com/rometet/Altematica/releases/tag/v26.60.2) · [導入方法](#導入方法) · [基本操作](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
 
-v26.60.0 から更新する場合は、ゲームを終了して `mods/Altematica/LHolo.dll` を退避し、新版の `Altematica.dll` と `manifest.json` を一緒に導入してください。Praxis 連携には [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 以降が必要です。
+Windows x64 · Minecraft Bedrock 1.26.60.05 · LeviLamina Client 26.60.8
 
-両版の違いは初回の表示言語だけです。既存の言語設定は維持されます。ゲーム内で変更できます。チャット入力は `Altematica` と旧名 `LHolo` の両方に対応します。
+![高速 Easy Place で同じ材料を使って連続設置する仕組み](docs/images/fast-easy-place.gif)
 
-| 配布版 | Minecraft Bedrock | LeviLamina Client | OS |
-| --- | --- | --- | --- |
-| [v26.60.1](https://github.com/rometet/Altematica/releases/tag/v26.60.1) | 1.26.60.05 | 26.60.8 | Windows x64 |
+*動作をゆっくり示した模式図です。実際の設置速度はブロックの種類や通信状況によって変わります。*
 
-別バージョンの Minecraft をお使いの場合は、[リリース一覧](https://github.com/rometet/Altematica/releases)で対応するビルドを確認してください。
+## サバイバル建築での使い分け
 
-## rometet 版の特徴
+| こんなとき | 使う機能 |
+| --- | --- |
+| 壁や床に同じ材料を連続で置きたい | **高速 Easy Place** を有効にすると、同じホットバー枠から条件に応じて [1 tick に最大4回](src/place/PlacementState.cpp) の設置要求を送れます。通常モードは1回です。 |
+| ツールや食料の位置を変えたくない | **ホットバー保護**で、材料の自動交換に使わない枠を指定できます。階段やドアなどは持ち替え前に支持面も確認します。 |
+| 足元や周囲に置き残しがある | **範囲設置**で近くの未設置ブロックを補えます。 |
+| 手持ちの材料が少なくなった | **材料取得**で収納から取り出す際、既存のスタックを優先して補充します。 |
+| 建築中に表示レイヤーを切り替えたい | **8方向ラジアルメニュー**でキーを長押しし、方向を選んで離します。 |
 
-[MarmieQi/LHolo](https://github.com/MarmieQi/LHolo) をベースに、rometet が独自に開発・配布しています。投影・検証・材料管理・設置支援はクライアントだけで使えます。サーバーへの追加導入が必要なのは、[LHoloSyncServer を使った設計図の共有](docs/LHoloSync.md)です。
+設置支援は実験機能です。4回は送信上限で、設置成功数はワールドやサーバーの判定に左右されます。
 
-- **設置支援**　階段やドアなどの支持面を持ち替え前に確認し、保護したホットバー枠を避けて材料を選びます。
-- **材料取得**　不足材料を収納から取り出す際は、手持ちの既存スタックへの補充を優先します。
-- **8方向ラジアルメニュー**　「キー割当」で起動キーを設定し、長押しして方向を選び、離すと実行します。中央に戻すか `Esc` で取り消せます。
+## LHolo と Altematica の選び方
+
+[本家 LHolo](https://github.com/MarmieQi/LHolo/tree/f4c11d7871c0c73c5745833ec11cd350680347cb) と Altematica は、どちらも `.mcstructure` と `.litematic` の投影・検証に対応しています。次の表は用途別のおすすめです。
+
+| やりたいこと | おすすめ | 理由 |
+| --- | --- | --- |
+| 材料の持ち替えを減らしながら建てる | **Altematica** | [高速設置と保護枠を考慮した材料選択](src/place/FastPlacementExecutor.inl) |
+| 設計図と材料の HUD をまとめて調整する | **Altematica + [Praxis](https://github.com/rometet/praxis)** | HUD 配置とキー割り当てを Praxis で管理 |
+| 仲間と同じ設計図・配置を共有する | **Altematica + [LHoloSyncServer](docs/LHoloSync.md)** | 共有機能のみサーバーへの追加導入が必要 |
+| 地図絵を作る、建築タスクを OreUI で管理する | **本家 LHolo** | [地図絵ツールとタスク管理画面](https://github.com/MarmieQi/LHolo/tree/f4c11d7871c0c73c5745833ec11cd350680347cb/src/oreui) |
 
 ## 主な機能
 
@@ -46,6 +57,18 @@ v26.60.0 から更新する場合は、ゲームを終了して `mods/Altematica
 | 🟣 紫 | 設計図にない余分なブロック |
 
 ## 導入方法
+
+**旧 LHolo から移行する場合**　Minecraft を終了し、旧 `mods/LHolo` を丸ごと `mods` の外へ退避してください。新しい ZIP を 1 つだけ展開し、旧フォルダーから `config` と `schematics` を `mods/Altematica/` へコピーします。旧 DLL や manifest はコピーしないでください。
+
+v26.60.0 から更新する場合は、ゲームを終了して `mods/Altematica/LHolo.dll` を退避し、新版の `Altematica.dll` と `manifest.json` を一緒に導入してください。Praxis 連携には [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 以降が必要です。
+
+両版の違いは初回の表示言語だけです。既存の言語設定は維持されます。ゲーム内で変更できます。チャット入力は `Altematica` と旧名 `LHolo` の両方に対応します。
+
+| 配布版 | Minecraft Bedrock | LeviLamina Client | OS |
+| --- | --- | --- | --- |
+| [v26.60.2](https://github.com/rometet/Altematica/releases/tag/v26.60.2) | 1.26.60.05 | 26.60.8 | Windows x64 |
+
+別バージョンの Minecraft をお使いの場合は、[リリース一覧](https://github.com/rometet/Altematica/releases)で対応するビルドを確認してください。
 
 1. 対応する **Minecraft Bedrock（Windows）** と **LeviLamina Client** を用意します。
 2. [Releases](https://github.com/rometet/Altematica/releases) から、使用するバージョンに対応した **Windows x64 クライアント用 ZIP** をダウンロードします。

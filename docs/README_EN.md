@@ -1,6 +1,10 @@
 # Altematica | English Guide
 
-> [v26.60.1](https://github.com/rometet/Altematica/releases/tag/v26.60.1) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.1/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
+Build from .litematic and .mcstructure schematics while keeping tools and food in protected hotbar slots. Fast Easy Place can send up to four placement requests per tick from one slot when conditions allow. Range Place fills nearby gaps. These experimental building helpers run client-side. Only shared schematics require LHoloSyncServer.
+
+![Fast Easy Place · illustration](images/fast-easy-place.gif)
+
+> [v26.60.2](https://github.com/rometet/Altematica/releases/tag/v26.60.2) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.2/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
 
 **Upgrading from LHolo** — Close Minecraft and move the old `mods/LHolo` folder outside `mods`. Install one ZIP, then copy only `config` and `schematics` into `mods/Altematica/`. When upgrading from v26.60.0, close the game, move `mods/Altematica/LHolo.dll` outside the mods folder, and install the new `Altematica.dll` and manifest together. Use [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) or later for integration. The English and Japanese downloads differ only in first-run language. Existing settings take priority. Both `Altematica` and `LHolo` open the menu in chat.
 
