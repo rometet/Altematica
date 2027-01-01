@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## Altematica v26.60.5 (2027-01-02)
+
+- Group menus by schematic, building and settings. Find Projection & layers beside Placements and open the materials HUD directly from Materials.
 
 - Add optional inventory-sized refills in Up to current layer and Single modes with auto advance and chest grab. Preview the target layers until stocked, then resume the working layer.
 - Ignore neighbor-derived connections on vanilla walls, fences, panes and bars in verification and build progress. Keep material and liquid checks.

@@ -6,7 +6,7 @@
 
 Project a Litematica `.litematic` or Bedrock `.mcstructure` file into your world on Windows. Aim at the next block and **Easy Place** picks the matching material from your inventory and helps you orient it. Projection and placement assistance work without a server mod.
 
-[**Download for Windows x64**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-en.zip) · [Japanese ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [v26.60.4 release notes](https://github.com/rometet/Altematica/releases/tag/v26.60.4)
+[**Download for Windows x64**](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-en.zip) · [Japanese ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-jp.zip) · [v26.60.5 release notes](https://github.com/rometet/Altematica/releases/tag/v26.60.5)
 
 Minecraft Bedrock **1.26.60.05** · LeviLamina Client **26.60.8**
 
@@ -34,8 +34,8 @@ The manor is **52% complete**. The list on the right shows **4,971 blocks across
 
 1. Match your Minecraft and [LeviLamina Client](https://github.com/LiteLDev/LeviLamina) versions above, or find a [compatible release](https://github.com/rometet/Altematica/releases). If upgrading, read the migration notes below first.
 2. Close Minecraft. Extract one ZIP into the instance’s `mods/` folder. Check for `mods/Altematica/Altematica.dll`. The ZIPs differ only in their first-run language.
-3. Enter a world. Press **`Insert`** or type `Altematica` or `LHolo` in chat. Open **Files** and load your schematic.
-4. Select it in **Placements**. Use **Transform** to move, rotate or mirror it. Check **Materials** for missing supplies.
+3. Enter a world. Press **`Insert`** or type `Altematica` or `LHolo` in chat. Open **Schematic files** and load your schematic.
+4. Move, rotate or mirror it in **Placements**. Choose visible layers in **Projection & layers**. Check **Materials** for missing supplies.
 5. Review the experimental settings, select **Easy Place** and protect any slots you want to keep. Aim at a projected block and use the place control.
 
 ## Check your build

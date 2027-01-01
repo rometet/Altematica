@@ -13,7 +13,7 @@ The documents here have different audiences and dates. For current version compa
 
 ## Technical reference
 
-- [Unreleased client features (JA)](UNRELEASED_JA.md)
+- [Menu, verification and refill guide (JA)](UNRELEASED_JA.md)
 
 - [World pack lifecycle (V4)](WorldPackNativeLifecycleV4.md)
 - [World pack GPU ownership](WORLD_PACK_GPU_OWNERSHIP.md)

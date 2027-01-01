@@ -6,7 +6,7 @@
 
 **Altematica（アルテマティカ）** は、Windows 版 Minecraft Bedrock のワールドに、Java 版 Litematica の `.litematic` や統合版の `.mcstructure` を投影する建築支援 Mod です。
 
-[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [English ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-en.zip) · [v26.60.4 の変更点](https://github.com/rometet/Altematica/releases/tag/v26.60.4) · [導入方法](#導入方法)
+[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-jp.zip) · [English ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-en.zip) · [v26.60.5 の変更点](https://github.com/rometet/Altematica/releases/tag/v26.60.5) · [導入方法](#導入方法)
 
 **Windows x64** · Minecraft Bedrock **1.26.60.05** · LeviLamina Client **26.60.8**
 
@@ -41,9 +41,9 @@
 
 ## 基本操作
 
-1. **「ファイル」→「参照」** で設計図を読み込みます。
-2. **「配置」** で投影を選び、**「変形」** で位置・回転・反転を調整します。大きな建物は「描画」でレイヤーを絞ると、今の段が見やすくなります。
-3. **「材料」** で不足数を確認します。簡単設置を使う場合は「実験的機能」の説明を読み、保護したい枠を指定してから投影を狙って設置します。
+1. **「設計図」→「設計図ファイル」→「参照」** で設計図を読み込みます。
+2. **「配置と変形」** で投影を選び、位置・回転・反転を調整します。大きな建物は「投影とレイヤー」でレイヤーを絞ると、今の段が見やすくなります。
+3. **「建築」→「材料」** で不足数を確認します。簡単設置を使う場合は「設置アシスト」の注意事項を読み、保護したい枠を指定してから投影を狙って設置します。
 4. **「検証」** で仕上がりを確認します。階段の向きだけが違う場合も色で見つけられます。
 
 | 🔵 青 | 🔴 赤 | 🟡 黄 | 🟣 紫 |
@@ -66,7 +66,7 @@
 
 ### 投影がうまく表示されないときは？
 
-「描画」でレイヤー範囲と不透明度を確認し、**Vibrant Visuals（鮮やかなビジュアル）** をオフにして試してください。
+「投影とレイヤー」でレイヤー範囲と不透明度を確認し、**Vibrant Visuals（鮮やかなビジュアル）** をオフにして試してください。
 
 ### LHolo とどう使い分ける？
 
@@ -81,6 +81,6 @@
 
 ## 開発とクレジット
 
-[更新履歴](CHANGELOG.md) · [開発版限定の機能](docs/UNRELEASED_JA.md) · [ドキュメント](docs/README.md) · [ビルド手順](SOURCE_BUILD.md) · [開発者ガイド](DEVELOPMENT.md)
+[更新履歴](CHANGELOG.md) · [メニュー・検証・まとめ補給の使い方](docs/UNRELEASED_JA.md) · [ドキュメント](docs/README.md) · [ビルド手順](SOURCE_BUILD.md) · [開発者ガイド](DEVELOPMENT.md)
 
 [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo) を基に rometet が開発しています。原作者と貢献者の皆さんに感謝します。配布条件は [GNU GPL v3](LICENSE) と[第三者の著作物に関する表示](THIRD_PARTY_NOTICES.md)をご確認ください。

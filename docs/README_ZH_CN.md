@@ -6,7 +6,7 @@
 
 在 Windows 版 Minecraft 基岩版中加载 Litematica 的 `.litematic` 或基岩版的 `.mcstructure` 文件。瞄准投影中的下一个方块，**简易放置（Easy Place）** 会从背包中选出对应材料，并辅助调整朝向。投影和辅助放置无需安装服务端模组。
 
-[**下载 Windows x64 英文版**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-en.zip) · [日文版](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [v26.60.4 更新说明](https://github.com/rometet/Altematica/releases/tag/v26.60.4)
+[**下载 Windows x64 英文版**](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-en.zip) · [日文版](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-jp.zip) · [v26.60.5 更新说明](https://github.com/rometet/Altematica/releases/tag/v26.60.5)
 
 Minecraft 基岩版 **1.26.60.05** · LeviLamina 客户端 **26.60.8**
 
@@ -34,8 +34,8 @@ Minecraft 基岩版 **1.26.60.05** · LeviLamina 客户端 **26.60.8**
 
 1. 确认 Minecraft 和 [LeviLamina 客户端](https://github.com/LiteLDev/LeviLamina) 的版本与上方一致。其他版本请查看[发布列表](https://github.com/rometet/Altematica/releases)。升级前请先阅读下方的迁移说明。
 2. 退出游戏，选择一个 ZIP 解压至当前实例的 `mods/` 目录，确认存在 `mods/Altematica/Altematica.dll`。两个安装包仅首次启动的界面语言不同，可在菜单中更改。
-3. 进入世界，按 **`Insert`** 或在聊天栏输入 `Altematica` 或 `LHolo`。在「文件」中加载投影文件。
-4. 在「配置」中选择投影，用「变形」调整位置、旋转或镜像，再查看「材料」中的缺口。
+3. 进入世界，按 **`Insert`** 或在聊天栏输入 `Altematica` 或 `LHolo`。在「原理图文件」中加载投影文件。
+4. 在「配置与变换」中调整位置、旋转或镜像，在「投影与图层」中选择显示范围，再查看「材料」中的缺口。
 5. 阅读实验性功能提示，选择简易放置，锁定需要保留的槽位，瞄准投影并按下放置键。
 
 ## 检查建造成果
