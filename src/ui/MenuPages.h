@@ -70,7 +70,7 @@ void renderCreateStructurePage(
     MenuModel& model, MenuActions const& actions, UiMetrics const& metrics
 );
 void renderPlacementModeSelector(MenuModel& model, UiMetrics const& metrics);
-void renderExperimentalPage(MenuModel& model, MenuActions const& actions, UiMetrics const& metrics, bool includeMode = true);
+void renderExperimentalPage(MenuModel& model, MenuActions const& actions, UiMetrics const& metrics);
 void renderTransformPage(MenuModel& model, MenuActions const& actions, UiMetrics const& metrics,
     bool includeHotkeys = true);
 void renderRenderPage(MenuModel& model, MenuActions const& actions, UiMetrics const& metrics);

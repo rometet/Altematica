@@ -30,6 +30,11 @@
     LHOLO_TEXT_KEY("menu.close", MenuClose, "")                                                          \
                                                                                                          \
     /* Navigation pages */                                                                               \
+    LHOLO_TEXT_KEY("nav.build", NavBuild, "")                                                            \
+    LHOLO_TEXT_KEY("nav.settings", NavSettings, "")                                                      \
+    LHOLO_TEXT_KEY("nav.assistOptions", NavAssistOptions, "")                                            \
+    LHOLO_TEXT_KEY("section.materialHud", SectionMaterialHud, "")                                        \
+    LHOLO_TEXT_KEY("label.regionBorders", LabelRegionBorders, "")                                        \
     LHOLO_TEXT_KEY("page.projection", PageProjection, "")                                                \
     LHOLO_TEXT_KEY("page.createStructure", PageCreateStructure, "")                                      \
     LHOLO_TEXT_KEY("page.transform", PageTransform, "")                                                  \

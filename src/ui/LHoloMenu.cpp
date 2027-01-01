@@ -176,7 +176,16 @@ void renderMenu(MenuModel& model, MenuActions const& actions, UiMetrics const& m
                 }
                 ImGui::EndChild();
             }
-            ImGui::PushID(static_cast<int>(model.page));
+            // Remember the page actually drawn, since an in-page shortcut can
+            // change model.page before the current child finishes rendering.
+            const auto lastPageId = ImGui::GetID("##LastPanelPage");
+            const auto page = static_cast<int>(model.page);
+            const bool entered = ImGui::GetStateStorage()->GetInt(lastPageId, -1) != page;
+            ImGui::GetStateStorage()->SetInt(lastPageId, page);
+            if (entered && (model.page == MenuPage::Hotkeys || model.page == MenuPage::Experimental
+                            || model.page == MenuPage::Hud))
+                ImGui::SetNextWindowScroll(ImVec2(-1.f, 0.f));
+            ImGui::PushID(page);
             if (ImGui::BeginChild(
                     "##PageScroll", ImVec2(0.0f, 0.0f), ImGuiChildFlags_None,
                     ImGuiWindowFlags_NoSavedSettings

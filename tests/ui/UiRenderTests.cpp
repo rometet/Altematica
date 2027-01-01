@@ -143,7 +143,7 @@ void testCompactNavigation() {
     frame();frame();
     auto* panel=windowContaining("##Navigation");check(panel!=nullptr,"compact left navigation exists");
     for(auto page:{MenuPage::Schematics,MenuPage::Verification,MenuPage::Materials,MenuPage::Projection,
-        MenuPage::CreateStructure,MenuPage::Render,MenuPage::Hud,MenuPage::Hotkeys,MenuPage::Interface}) {
+        MenuPage::CreateStructure,MenuPage::Experimental,MenuPage::Render,MenuPage::Hud,MenuPage::Hotkeys,MenuPage::Interface}) {
         frame();panel=windowContaining("##Navigation");
         auto id=ImHashStr("##NavigationItem",0,panel->GetID(static_cast<int>(page)));
         ImGui::FocusWindow(panel);ImGui::SetFocusID(id,panel);
@@ -151,6 +151,17 @@ void testCompactNavigation() {
         check(model.page==page,"compact left navigation routes to the requested existing page");
         check(scans==0,"navigation never starts verification");
     }
+    model.page=MenuPage::Schematics;
+    frame();frame();
+    auto* quick=windowContaining("##BuildModeQuick");
+    check(quick!=nullptr,"placement page retains the mode selector");
+    auto const settingsId=quick->GetID(lholo::i18n::tr(lholo::i18n::TextKey::NavAssistOptions));
+    ImGui::FocusWindow(quick);ImGui::SetFocusID(settingsId,quick);
+    context->NavNextActivateId=settingsId;frame();frame();
+    check(model.page==MenuPage::Experimental && windowContaining("##AssistedPlacement"),
+        "mode selector links directly to placement settings");
+    check(!model.clientOnlyGrabEnabled && !model.experimentalConsent,
+        "opening placement settings never opts into material grab");
     resetFluentTheme();ImGui::DestroyContext(context);
 }
 

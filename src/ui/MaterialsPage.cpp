@@ -219,6 +219,8 @@ void renderMaterialsPage(MenuModel& model,MenuActions const& actions,UiMetrics c
         ImGui::Checkbox(textFor(TextKey::MaterialsDetails),&view.showDetails);
         ImGui::EndPopup();
     }
+    nextIfFits(textFor(TextKey::SectionMaterialHud), metrics);
+    if (ImGui::Button(textFor(TextKey::SectionMaterialHud))) model.page = MenuPage::Hud;
     // Build multiplier (MAT-02). The text buffer lives in the view, not in this
     // function: a local buffer would be rebuilt from the committed value on
     // every frame and the typed digits would vanish before Enter. The edit is

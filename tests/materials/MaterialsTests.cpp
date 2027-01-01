@@ -563,6 +563,9 @@ void testUi() {
         "the placement-report scope is labelled");
     model.materialsView->multiplier=1;frame();
     check(model.materialsView->cached->requirements[0].count==128,"returning to 1 restores the unscaled view");
+    model.page=MenuPage::Materials;
+    activate(lholo::i18n::TextKey::SectionMaterialHud);
+    check(model.page==MenuPage::Hud, "material HUD shortcut opens the display settings");
     filePage=true;model.page=MenuPage::Projection;frame();frame();
     ImGuiWindow* fileCard{};for(auto* candidate:context->Windows)if(std::string_view(candidate->Name).find("/##ProjectionFile_")!=std::string_view::npos){fileCard=candidate;break;}
     check(fileCard!=nullptr,"file card");context->NavNextActivateId=fileCard->GetID(lholo::i18n::tr(lholo::i18n::TextKey::MaterialListTitle));frame();
