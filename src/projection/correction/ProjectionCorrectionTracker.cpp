@@ -172,7 +172,7 @@ std::size_t ensureCorrectionSection(
 CorrectionProgressChanges updateCorrectionTracker(ProjectionState& state, BlockSource& region,
                                                   LegacyStructureSettings const& transformSettings, int mirrorMode,
                                                   int rotationTurns, int offsetX, int offsetY, int offsetZ,
-                                                  structure::LayerDisplayMode layerDisplayMode, int displayLayer,
+                                                  structure::ProjectionLayerFilter layerDisplayMode, int displayLayer,
                                                   structure::LayerAxis layerAxis, Vec3 const& cameraPosition,
                                                   CorrectionWorkKind work, CorrectionFrameBudget& budget) {
     CorrectionProgressChanges changes;

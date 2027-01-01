@@ -24,6 +24,27 @@ struct ReportStamp {
         return a==b;
     }
 };
+// Only the one-shot auto-advance request is transient.
+struct PendingIgnoreAdvance {
+    ReportStamp scope{};
+    bool pendingAdvance{};
+    bool applies(ReportStamp const& s) const {
+        return pendingAdvance && scope.worldEpoch==s.worldEpoch && scope.dimension==s.dimension
+            && scope.placementId==s.placementId && scope.loadedGeneration==s.loadedGeneration
+            && scope.placementOrigin==s.placementOrigin && scope.placementRotation==s.placementRotation
+            && scope.placementMirror==s.placementMirror;
+    }
+    void arm(ReportStamp const& stamp) {
+        scope=stamp;
+        pendingAdvance=true;
+    }
+    bool consumeAdvance(ReportStamp const& s) {
+        bool const result=pendingAdvance && applies(s) && scope.layer==s.layer
+            && scope.layerAxis==s.layerAxis && scope.layerMode==s.layerMode;
+        pendingAdvance=false;
+        return result;
+    }
+};
 struct SelectedMistake {
     ReportStamp stamp;
     std::size_t index{};

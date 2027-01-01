@@ -63,6 +63,7 @@ std::optional<LiveProjectionAnchor> currentStructureAnchor();
 bool consumeWorldExitRequest();
 bool isDimensionSuspended();
 BuildProgress getBuildProgress();
+BuildProgress getLayerProgress(MaterialProgressKey const& key, std::span<std::size_t const> ignored);
 // Lightweight version query followed by a conditional snapshot capture. This
 // keeps ProjectionState and its lock private while avoiding a large byte-vector
 // copy when the caller already holds the current version.

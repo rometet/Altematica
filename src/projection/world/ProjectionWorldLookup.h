@@ -22,7 +22,7 @@ public:
     ProjectionWorldLookup() = default;
     ProjectionWorldLookup(std::shared_ptr<structure::LoadedStructure const> source,
                           std::array<long long, 3> origin, int mirror, int rotation,
-                          structure::LayerAxis axis, structure::LayerDisplayMode mode,
+                          structure::LayerAxis axis, structure::ProjectionLayerFilter mode,
                           int layer,
                           BlockTransforms blocks)
         : mSource(std::move(source)), mOrigin(origin), mMirror(mirror), mRotation(rotation),
@@ -33,7 +33,7 @@ public:
     // changing only the visible layer, keeping in-flight workers' old views
     // immutable and avoiding a million-cell placement rebuild.
     ProjectionWorldLookup withLayer(structure::LayerAxis axis,
-                                    structure::LayerDisplayMode mode, int layer) const {
+                                    structure::ProjectionLayerFilter mode, int layer) const {
         auto view = *this;
         view.mAxis = axis;
         view.mMode = mode;
@@ -89,7 +89,7 @@ private:
     std::array<long long, 3> mOrigin{};
     int mMirror{}, mRotation{};
     structure::LayerAxis mAxis{structure::LayerAxis::Y};
-    structure::LayerDisplayMode mMode{};
+    structure::ProjectionLayerFilter mMode{};
     int mLayer{};
     std::shared_ptr<BlockTransforms const> mBlocks;
 };

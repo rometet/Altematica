@@ -42,6 +42,7 @@
 #include "structure/capture/StructureCapture.h"
 #include "structure/StructureLoader.h"
 #include "structure/StructureSession.h"
+#include "structure/StructureUiState.h"
 #include "structure/SchematicRuntime.h"
 
 #include <algorithm>
@@ -293,7 +294,19 @@ void renderProjection(
         auto const offsetX = transform.offsetX;
         auto const offsetY = transform.offsetY;
         auto const offsetZ = transform.offsetZ;
-        auto const layerDisplayMode = transform.layerDisplayMode;
+        structure::ProjectionLayerFilter layerDisplayMode{transform.layerDisplayMode};
+        if (structure::supportsLayerRefill(transform.layerDisplayMode)) {
+            auto hud=structure::detail::StructureUiState::getInstance().materialHudView();
+            if (hud && hud->ready && hud->refill) {
+                auto const& k=hud->refill->key;
+                if (k.structureGeneration==state.structureGeneration && k.activationGeneration==state.activationGeneration
+                    && k.layerDisplayMode==transform.layerDisplayMode
+                    && k.layerAxis==transform.layerAxis && k.displayLayer==transform.displayLayer
+                    && k.rotation==rotationTurns && k.mirror==mirrorMode
+                    && k.offsetX==offsetX && k.offsetY==offsetY && k.offsetZ==offsetZ)
+                    layerDisplayMode.previewEnd=hud->refill->last;
+            }
+        }
         auto const layerAxis = transform.layerAxis;
         auto const origin = checkedProjectionOrigin(
             {state.anchor.x, state.anchor.y, state.anchor.z},
@@ -358,7 +371,7 @@ void renderProjection(
             auto const staleSections = std::count_if(state.sections.begin(), state.sections.end(),
                 [](SectionState const& section) { return section.layerStale; });
             logger().info("Projection layer fast switch: axis={} mode={} layer={} setupUs={} staleSections={}/{}",
-                static_cast<int>(layerAxis), static_cast<int>(layerDisplayMode), displayLayer,
+                static_cast<int>(layerAxis), static_cast<int>(layerDisplayMode.mode), displayLayer,
                 elapsedUs, staleSections, state.sections.size());
         } else if (invalidation.placementViewChanged() || state.placementBuildActive) {
             auto const placementReady = rebuildProjectionPlacement(

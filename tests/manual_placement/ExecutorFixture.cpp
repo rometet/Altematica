@@ -180,7 +180,11 @@ struct BlockSource {
         auto it=cells.find(p);return it==cells.end()?air:it->second;
     }
 };
-struct Inventory { std::array<ItemStack,36> items{}; ItemStack const& getItem(int i) const { return items.at(i); } };
+struct Inventory {
+    std::array<ItemStack,36> items{};
+    mutable unsigned reads{};
+    ItemStack const& getItem(int i) const { ++reads; return items.at(i); }
+};
 enum class GameType { Survival, Creative };
 enum class HitResultType { Miss, Tile };
 class Player {
@@ -530,6 +534,8 @@ std::unique_ptr<ComplexInventoryTransaction> ComplexInventoryTransaction::fromTy
     return factoryAvailable?std::make_unique<ItemUseInventoryTransaction>():nullptr;
 }
 namespace lholo::place {
+namespace fast { bool held(){return false;} }
+struct ProjectionPickTarget { BlockPos cell; uchar face; Vec3 clickPos; Block const* block; };
 bool placementRuntimeReady();
 bool placementRuntimeReady() { return fixtureRuntimeReady; }
 namespace block {
@@ -588,6 +594,8 @@ std::optional<std::array<int,3>> checkedVoxelRayOrigin(
 }
 namespace structure {
 bool isGuiVisible() { return fixtureGui; }
+bool fixtureVisible=true;
+bool placementViewAvailable() { return fixtureVisible; }
 bool shouldShowProjectedBlockName() { return false; }
 }
 namespace i18n {
@@ -788,6 +796,7 @@ std::optional<ProjectionTarget> findProjectionTarget(Player& player,Vec3 const& 
 bool isManualPlacementHeldItemAllowed(Player&) { return heldExempt; }
 #include "ExecutorBodies.inc"
 struct FixtureGameMode;
+bool guardBlocksBuild(FixtureGameMode&,BlockPos const&,uchar,HandSlot) { return false; }
 bool isLocalManualBuild(FixtureGameMode&);
 bool aimedBlockAcceptsRightClick(FixtureGameMode&,BlockPos const&);
 void cancelPendingManualPress() { placementState().cancelManualPress(); }
@@ -856,6 +865,36 @@ void reset(Player& p) {
 #include "EasyMultiZeroSwapChecks.h"
 int main() {
     Player player;Block stone;reset(player);
+    {
+        aimed=ProjectionTarget{{0,0,0},{0,-1,0},1,&stone,{.5f,0,.5f}};
+        player.eye={.5f,2,.5f};player.view={0,-1,0};
+        check(!visibleProjectionPickTarget(player),"survival absent item preserves vanilla");
+        player.inventory.items[4]={1,0,5};
+        fast::protectedSlots=1<<4;
+        check(!visibleProjectionPickTarget(player),"survival protected pick ignored");
+        fast::protectedSlots=0;
+        check(visibleProjectionPickTarget(player).has_value() && lastRayPick,"survival ghost pick ray");
+        pickCarriedProjectionItem(player,stone);
+        check(player.selected==4 && player.inventory.items[4].count==5 && !swaps && sent.empty(),
+            "survival pick selects carried item only");
+        reset(player);
+        fixtureNativeSwapEnabled=true;
+        player.inventory.items[11]={1,0,5};
+        pickCarriedProjectionItem(player,stone);
+        check(fixtureNativeSwapAttempts==1 && player.inventory.items[player.selected].count==5
+            && player.inventory.items[11].isNull() && sent.empty(),"one verified survival backpack pick");
+        reset(player);
+    }
+    {
+        placementState().setPlacementMode(PlacementMode::Easy);
+        structure::fixtureVisible=false;
+        tickEasyPlaceImpl(player);
+        check(fixtureRayDirections.empty() && sent.empty(),"hidden projection skips ray");
+        structure::fixtureVisible=true;
+        tickEasyPlaceImpl(player);
+        check(!fixtureRayDirections.empty(),"visible projection resumes ray");
+        reset(player);
+    }
     {
         ProjectionTarget plan{{0,0,0},{0,-1,0},1,&stone,{.5f,0,.5f}};
         plan.orientationClass=detail::NativeOrientationClass::Stable;
@@ -1291,7 +1330,13 @@ int main() {
         auto const now=GetTickCount64();
         auto use=[&](int slot){placementState().recordMaterialUse(player.inventory.items[slot].getIdAux(),now);};
         use(1);use(2);use(1);use(2);
+        player.inventory.reads=0;
         check(chooseHotbarSwapTarget(player,true)==3,"retain alternating A/B over one-off C");
+        std::printf("full bar inventory reads=%u\n",player.inventory.reads);
+        check(player.inventory.reads<=36,"bounded hotbar inventory reads");
+        player.inventory.items[7]=player.inventory.items[6];
+        check(chooseHotbarSwapTarget(player,true)==6,"full bar still prefers duplicate");
+        player.inventory.items[7]={8,0,64};
         placementState().resetDimensionSession();
         check(chooseHotbarSwapTarget(player,true)==1,"world reset forgets recurring materials");
         player.inventory.items[0].itemName="minecraft:firework_rocket";
@@ -1638,6 +1683,18 @@ int main() {
         player.region.cells[{2,67,2}].name="minecraft:oak_fence";
         player.region.cells[{2,67,5}]=stone;
         auto pick=[&]{return findProjectionTargetActual(player,player.eye,player.view,5);};
+        auto& obstacle=player.region.cells[{2,67,2}];
+        projection::candidates.push_back({2,67,2,&stone});
+        obstacle.name="minecraft:short_grass";
+        check(!pick(),"engine vetoes grass replacement");
+        obstacle.replaceable=true;
+        auto grass=pick();
+        check(grass && grass->cell==BlockPos{2,67,2},"replaceable short grass");
+        obstacle.name="minecraft:snow_layer";
+        check(pick().has_value(),"replaceable snow layer");
+        obstacle.name="minecraft:oak_fence";
+        obstacle.replaceable=false;
+        projection::candidates.pop_back();
         check(!pick(),"partial block stays opaque without native hit evidence");
         player.liveHit={HitResultType::Tile,false,false,{2,67,5},{2.5f,67.5f,5.f}};
         auto through=pick();

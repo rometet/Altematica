@@ -8,7 +8,9 @@ inline char const* radialLabel(int id) {
     using K = i18n::TextKey;
     constexpr K keys[]{K::RadialNone, K::RadialVisibility, K::PageMaterials, K::RadialNext,
         K::ModeEasy, K::RadialAll, K::PageVerification, K::RadialPrev, K::ModeEasyMulti,
-        K::ModeManual, K::ModeRange, K::PagePlaced, K::PageFiles};
+        K::ModeManual, K::ModeRange, K::PagePlaced, K::PageFiles, K::AssistOff,
+        K::AutoLayer, K::CheckboxMissingSeeThrough, K::CheckboxMaterialHudEnabled,
+        K::HotkeyLoadProjection, K::CycleLayer, K::GuardBuild, K::NextMistake};
     static_assert(std::size(keys) == static_cast<int>(input::RadialAction::Count));
     return i18n::tr(keys[input::validAction(id) ? id : 0]);
 }

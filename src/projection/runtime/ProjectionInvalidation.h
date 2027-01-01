@@ -18,7 +18,7 @@ struct ProjectionInvalidationSettings {
     int   offsetX{};
     int   offsetY{};
     int   offsetZ{};
-    structure::LayerDisplayMode layerDisplayMode{structure::LayerDisplayMode::All};
+    structure::ProjectionLayerFilter layerDisplayMode{structure::LayerDisplayMode::All};
     int   displayLayer{};
     structure::LayerAxis layerAxis{structure::LayerAxis::Y};
     float structureOpacity{};

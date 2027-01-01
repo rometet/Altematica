@@ -12,7 +12,7 @@ inline constexpr std::array reasons{"hit","support","projection","family","visit
     "inventory","prediction","owner","equipment","uncertain","correction","busy","interaction","tick limit","protected slots"};
 static_assert(reasons.size()==static_cast<unsigned>(Stop::Count));
 inline std::atomic<Stop> lastStop{Stop::Hit};
-inline std::atomic_bool restoreHand{}, failureHud{true}, autoLayer{};
+inline std::atomic_bool restoreHand{}, failureHud{true}, autoLayer{}, layerRefill{};
 // Publish the reason and expiry together: the HUD never reads game objects.
 inline std::atomic<U64> failure{};
 inline void report(Stop stop,U64 now,bool placed) noexcept {

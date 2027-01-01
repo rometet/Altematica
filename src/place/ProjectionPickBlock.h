@@ -1,9 +1,10 @@
 // LHolo - Client-side projection renderer for Minecraft Bedrock Windows
 // Copyright (C) 2026  MarmieQi
 //
-// Creative-only contextual Pick Block for projected ghosts. The window
+// Contextual Pick Block for projected ghosts. The window
 // procedure only records one physical middle-button edge; the LocalPlayer
-// simulation tick re-validates it and then invokes the game's own
+// simulation tick re-validates it. Survival selects only a carried stack.
+// Creative invokes the game's own
 // LocalPlayer::pickBlock while the active projection answers the local
 // BlockSource queries. The game itself resolves the ghost's real item and
 // prefers an existing hotbar/backpack stack. When the resolved item is absent
@@ -34,7 +35,7 @@ namespace lholo::place {
 // request; it never dereferences a world, player or HitResult and never enters
 // native engine code. Returns true when a request was recorded (informational;
 // the caller must still forward the real message to vanilla).
-[[nodiscard]] bool requestCreativeProjectionPickBlock(
+[[nodiscard]] bool requestProjectionPickBlock(
     std::uintptr_t gameWindow,
     bool foregroundGameWindow
 );

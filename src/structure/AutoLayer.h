@@ -6,9 +6,10 @@ struct AutoLayer {
     std::optional<projection::MaterialProgressKey> layer;
     std::optional<std::uint64_t> completeSince;
     bool armed{};
+    bool continuing{};
 
     int observe(projection::MaterialProgressKey key, projection::BuildProgress const& progress,
-                int maxLayer, std::uint64_t now) {
+                int maxLayer, std::uint64_t now, bool ignoredLast=false) {
         // Revisions change as blocks are placed. Only a change of view or
         // projection should invalidate the incomplete -> complete transition.
         key.progressRevision=0;
@@ -18,20 +19,25 @@ struct AutoLayer {
         }
         auto const step=key.layerDisplayMode==LayerDisplayMode::FromCurrent ? -1 : 1;
         if (key.layerDisplayMode==LayerDisplayMode::All || key.layerAxis==LayerAxis::Material
-            || !progress.visibleTotal || key.displayLayer<0 || key.displayLayer>maxLayer
+            || (!progress.visibleTotal && !continuing) || key.displayLayer<0 || key.displayLayer>maxLayer
             || (step>0 ? key.displayLayer==maxLayer : key.displayLayer==0)) {
             *this={};
             return 0;
         }
         if (progress.visiblePlaced!=progress.visibleTotal) {
+            continuing=false;
             armed=true;
             completeSince.reset();
             return 0;
         }
-        if (!armed) return 0;
+        if (ignoredLast) armed=true;
+        if (!armed && !continuing) return 0;
         if (!completeSince || now<*completeSince) completeSince=now;
-        if (now-*completeSince<650) return 0;
+        if (now-*completeSince<(continuing ? 200 : 650)) return 0;
         *this={};
+        key.displayLayer+=step;
+        layer=key;
+        continuing=true;
         return step;
     }
 };

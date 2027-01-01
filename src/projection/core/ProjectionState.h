@@ -139,7 +139,7 @@ struct RegionMeshRetention {
     BlockPos anchor{};
     int rotation{},mirror{}, offsetX{},offsetY{},offsetZ{};
     bool countExtras{};
-    std::optional<structure::LayerDisplayMode> layerMode;
+    std::optional<structure::ProjectionLayerFilter> layerMode;
     std::optional<structure::LayerAxis> layerAxis;
     int displayLayer{};
     float opacity{}, fillOpacity{}, outlineOpacity{},comparisonStrength{},outlineWidth{};
@@ -312,7 +312,7 @@ struct ProjectionState {
     int                             cachedOffsetX{};
     int                             cachedOffsetY{};
     int                             cachedOffsetZ{};
-    std::optional<structure::LayerDisplayMode> cachedLayerDisplayMode;
+    std::optional<structure::ProjectionLayerFilter> cachedLayerDisplayMode;
     int                             cachedDisplayLayer{-1};
     std::optional<structure::LayerAxis> cachedLayerAxis;
     float                           cachedOpacity{-1.0f};

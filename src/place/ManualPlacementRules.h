@@ -92,6 +92,16 @@ inline constexpr bool isConnectivityDerivedStateKey(std::string_view state) {
         || state == "connection_west";
 }
 
+inline constexpr bool isNeighborConnectionState(std::string_view name, std::string_view key) {
+    if (!isVanillaConnectivityPlacementBlock(name)) return false;
+    if (isConnectivityDerivedStateKey(key)) return true;
+    if (name != "minecraft:wall" && !name.ends_with("_wall")) return false;
+    if (key.starts_with("minecraft:")) key.remove_prefix(10);
+    return key == "wall_post_bit" || key == "wall_connection_type_north"
+        || key == "wall_connection_type_south" || key == "wall_connection_type_east"
+        || key == "wall_connection_type_west";
+}
+
 // Legacy leaves and leaves2 still encode species in a separate variant.
 inline constexpr bool isNamedVanillaLeaves(std::string_view name) {
     return name.starts_with("minecraft:")
@@ -107,13 +117,8 @@ inline constexpr bool isVanillaLeaves(std::string_view name) {
 inline bool isManualPlacementDerivedState(std::string_view name, std::string_view state) {
     if (isVanillaLeaves(name)) return state == "persistent_bit" || state == "update_bit";
     if (!name.starts_with("minecraft:")) return false;
-    if (isVanillaConnectivityPlacementBlock(name) &&
-        isConnectivityDerivedStateKey(state)) return true;
+    if (isNeighborConnectionState(name,state)) return true;
     name.remove_prefix(10);
-    bool const wall = name.ends_with("_wall");
-    if (wall && (state == "wall_post_bit" || state == "wall_connection_type_north"
-        || state == "wall_connection_type_south" || state == "wall_connection_type_east"
-        || state == "wall_connection_type_west")) return true;
     if (name == "redstone_wire") return state == "redstone_signal";
     if (name.ends_with("_button")) return state == "button_pressed_bit";
     if (name == "lever" || name.ends_with("_trapdoor") || name == "trapdoor") return state == "open_bit";

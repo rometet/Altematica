@@ -1334,6 +1334,8 @@ void renderRenderPage(MenuModel& model, MenuActions const& actions, UiMetrics co
         renderHotkeySummary(model, HotkeyId::LayerIncrease);
         renderCheckboxRow("##AutoLayer",i18n::tr(i18n::TextKey::AutoLayer),model.autoLayer,metrics);
         ImGui::TextWrapped("%s",i18n::tr(i18n::TextKey::AutoLayerHint));
+        renderCheckboxRow("##LayerRefill",i18n::tr(i18n::TextKey::LayerRefill),model.layerRefill,metrics);
+        ImGui::TextWrapped("%s",i18n::tr(i18n::TextKey::LayerRefillHint));
         renderHotkeySummary(model, HotkeyId::LayerDecrease);
     });
 

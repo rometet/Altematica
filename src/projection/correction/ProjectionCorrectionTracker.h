@@ -35,7 +35,7 @@ CorrectionProgressChanges updateCorrectionTracker(
     int                             offsetX,
     int                             offsetY,
     int                             offsetZ,
-    structure::LayerDisplayMode     layerDisplayMode,
+    structure::ProjectionLayerFilter     layerDisplayMode,
     int                             displayLayer,
     structure::LayerAxis            layerAxis,
     Vec3 const&                    cameraPosition,

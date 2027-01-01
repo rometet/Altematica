@@ -9,6 +9,8 @@ class LocalPlayer;
 
 namespace lholo::structure::detail {
 
+struct MaterialHudSnapshot;
+bool currentGrabPlan(MaterialHudSnapshot const& armed, MaterialHudSnapshot const& current);
 void requestMaterialListRefresh();
 // Confirmed server-side material moves should refresh the HUD immediately.
 void requestMaterialHudAvailabilityRefresh();

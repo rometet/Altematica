@@ -161,6 +161,11 @@
     LHOLO_TEXT_KEY("hotkey.toggleManualPlace", HotkeyToggleManualPlace, "")                              \
     LHOLO_TEXT_KEY("hotkey.toggleEasyPlace", HotkeyToggleEasyPlace, "")                                  \
     LHOLO_TEXT_KEY("hotkey.toggleRangePlace", HotkeyToggleRangePlace, "")                                \
+    LHOLO_TEXT_KEY("hotkey.pauseAssist", HotkeyPauseAssist, "") \
+    LHOLO_TEXT_KEY("radial.off", AssistOff, "") \
+    LHOLO_TEXT_KEY("radial.cycleLayer", CycleLayer, "") \
+    LHOLO_TEXT_KEY("radial.guard", GuardBuild, "") \
+    LHOLO_TEXT_KEY("radial.nextMistake", NextMistake, "") \
     LHOLO_TEXT_KEY("hotkey.radial", HotkeyRadial, "") \
     LHOLO_TEXT_KEY("radial.hint", RadialHint, "") \
     LHOLO_TEXT_KEY("radial.visibility", RadialVisibility, "") \
@@ -220,6 +225,11 @@
     LHOLO_TEXT_KEY("build.FailureHud", FailureHud, "") \
     LHOLO_TEXT_KEY("build.AutoLayer", AutoLayer, "") \
     LHOLO_TEXT_KEY("build.AutoLayerHint", AutoLayerHint, "") \
+    LHOLO_TEXT_KEY("build.LayerRefill", LayerRefill, "") \
+    LHOLO_TEXT_KEY("build.LayerRefillHint", LayerRefillHint, "") \
+    LHOLO_TEXT_KEY("build.LayerRefillRange", LayerRefillRange, "") \
+    LHOLO_TEXT_KEY("build.LayerRefillPartial", LayerRefillPartial, "") \
+    LHOLO_TEXT_KEY("build.LayerRefillNoRoom", LayerRefillNoRoom, "") \
     LHOLO_TEXT_KEY("build.StopMaterial", StopMaterial, "") \
     LHOLO_TEXT_KEY("build.StopLocked", StopLocked, "") \
     LHOLO_TEXT_KEY("build.StopSupport", StopSupport, "") \
@@ -380,6 +390,9 @@
     LHOLO_TEXT_KEY("verifier.expectedShort", VerifierExpectedShort, "") \
     LHOLO_TEXT_KEY("verifier.actualShort", VerifierActualShort, "") \
     LHOLO_TEXT_KEY("verifier.reset", VerifierReset, "") \
+    LHOLO_TEXT_KEY("verifier.ignore", VerifierIgnore, "") \
+    LHOLO_TEXT_KEY("verifier.ignored", VerifierIgnored, "") \
+    LHOLO_TEXT_KEY("verifier.restore", VerifierRestore, "") \
     LHOLO_TEXT_KEY("verifier.idle", VerifierIdle, "") \
     LHOLO_TEXT_KEY("verifier.waiting", VerifierWaiting, "") \
     LHOLO_TEXT_KEY("verifier.running", VerifierRunning, "") \

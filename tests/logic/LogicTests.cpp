@@ -77,6 +77,8 @@
 #include "projection/runtime/EpochFailure.h"
 #include "settings/SettingsStore.h"
 #include "structure/AutoLayer.h"
+#include "structure/VerificationSelection.h"
+#include "place/ManualPlacementRules.h"
 #include "structure/SharedPlacementOrigin.h"
 #include "structure/StructureSession.h"
 #include "structure/ClientViewState.h"
@@ -1303,6 +1305,16 @@ void testLayoutRules() {
     LHOLO_CHECK(lholo::structure::layerDisplayModeFromInt(99) == LayerDisplayMode::FromCurrent);
     LHOLO_CHECK(lholo::structure::toInt(LayerAxis::Material) == 2);
     LHOLO_CHECK(lholo::structure::toInt(LayerDisplayMode::FromCurrent) == 3);
+    lholo::structure::ProjectionLayerFilter preview{LayerDisplayMode::Single};
+    preview.previewEnd=10;
+    for (int i=0;i<14;++i) LHOLO_CHECK(isLayerVisible(i,preview,6)==(i>=6 && i<=10));
+    preview.previewEnd=-1;
+    for (int i=0;i<14;++i) LHOLO_CHECK(isLayerVisible(i,preview,6)==(i==6));
+    preview.mode=LayerDisplayMode::UpToCurrent;
+    preview.previewEnd=10;
+    for (int i=0;i<14;++i) LHOLO_CHECK(isLayerVisible(i,preview,6)==(i<=10));
+    preview.previewEnd=-1;
+    for (int i=0;i<14;++i) LHOLO_CHECK(isLayerVisible(i,preview,6)==(i<=6));
     LHOLO_CHECK(isLayerVisible(3, LayerDisplayMode::All, 0));
     LHOLO_CHECK(!isLayerVisible(3, LayerDisplayMode::Single, 2));
     LHOLO_CHECK(isLayerVisible(2, LayerDisplayMode::Single, 2));
@@ -1454,12 +1466,15 @@ void testComparisonSettings() {
         float a=i*.7853981634f;
         LHOLO_CHECK(radialSector(50*std::sin(a),-50*std::cos(a),10)==i);
     }
+    settings.pauseAssistHotkey='P';
+    settings.pauseAssistHotkeyModifiers=1;
     settings.radialHotkey='G';
     settings.radialHotkeyModifiers=2;
     settings.radialActions={12,0,3,2,1,5,6,9};
     lholo::settings::saveSettingsFile(path,settings);
     lholo::settings::Settings roundTrip;
     LHOLO_CHECK(lholo::settings::loadSettingsFile(path,roundTrip));
+    LHOLO_CHECK(roundTrip.pauseAssistHotkey=='P' && roundTrip.pauseAssistHotkeyModifiers==1);
     LHOLO_CHECK(roundTrip.radialActions==settings.radialActions && roundTrip.radialHotkey=='G'
         && roundTrip.radialHotkeyModifiers==2);
     { std::ofstream output(path); output << R"({"radialHotkey":null,"radialHotkeyModifiers":99,"radialActions":[-1,12,0,999,null,"x",false,8]})"; }
@@ -1534,11 +1549,11 @@ void testBundledDefaultConfig() {
     std::string const original{
         std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>{}};
     auto const expected = nlohmann::json::parse(original);
-    LHOLO_CHECK(expected.is_object() && expected.size() == 99);
+    LHOLO_CHECK(expected.is_object() && expected.size() == 102);
     LHOLO_CHECK(expected.at("radialHotkey")==0 && expected.at("radialHotkeyModifiers")==0);
     LHOLO_CHECK(expected.at("radialActions")==lholo::input::defaultRadial);
     LHOLO_CHECK(expected.at("protectedSlots")==0 && expected.at("failureHud")==true);
-    LHOLO_CHECK(expected.at("autoLayer")==false && expected.at("restoreHand")==false);
+    LHOLO_CHECK(expected.at("layerRefill")==false && expected.at("autoLayer")==false && expected.at("restoreHand")==false);
     LHOLO_CHECK(expected.at("fastRestriction")==0 && expected.at("fastRetain")==false);
     LHOLO_CHECK(expected.value("version", 0) == 14);
     // The multi-placement values are safe only because the persisted route
@@ -1621,7 +1636,7 @@ void testSettingsStore() {
     settings.fastRetain=true;
     settings.protectedSlots=0x105;
     settings.failureHud=false;
-    settings.restoreHand=settings.autoLayer=true;
+    settings.restoreHand=settings.autoLayer=settings.layerRefill=true;
     LHOLO_CHECK(settings.easyPlaceColumnDepth == 4);
     LHOLO_CHECK(settings.projectionOffsetWheelEnabled);
     LHOLO_CHECK(settings.projectionOffsetModifiers == 2);
@@ -1690,7 +1705,7 @@ void testSettingsStore() {
     LHOLO_CHECK(lholo::settings::loadSettingsFile(path, loaded));
     LHOLO_CHECK(loaded.language == "en_US");
     LHOLO_CHECK(loaded.fastRestriction==3 && loaded.fastRetain);
-    LHOLO_CHECK(loaded.protectedSlots==0x105 && !loaded.failureHud && loaded.restoreHand && loaded.autoLayer);
+    LHOLO_CHECK(loaded.protectedSlots==0x105 && !loaded.failureHud && loaded.restoreHand && loaded.autoLayer && loaded.layerRefill);
     LHOLO_CHECK(loaded.uiScale == 1.25f);
     LHOLO_CHECK(loaded.comparisonStrength == 1.6f && loaded.correctionOutlineWidth == 4.5f);
     LHOLO_CHECK(loaded.guiHotkey == 'L');
@@ -2164,7 +2179,18 @@ void testPlacementState() {
     LHOLO_CHECK(state.consumeLocalPlacementRollback(recentCell,1090,1100));
     LHOLO_CHECK(state.recentPlacementActive(recentCell,1249));
     LHOLO_CHECK(!state.recentPlacementActive(recentCell,1250));
-    LHOLO_CHECK(!state.consumeLocalPlacementRollback(recentCell,1090,1250));
+    LHOLO_CHECK(state.consumeLocalPlacementRollback(recentCell,1090,1250));
+    LHOLO_CHECK(!state.recentPlacementActive(recentCell,1250));
+    state.recordLocalPlacement(recentCell,1250,23);
+    LHOLO_CHECK(state.consumeLocalPlacementRollback(recentCell,1090,1260));
+    LHOLO_CHECK(!state.consumeLocalPlacementRollback(recentCell,1400,1300));
+    LHOLO_CHECK(state.consumeLocalPlacementRollback(recentCell,1300,1300));
+    state.observePlacementTick(24);
+    LHOLO_CHECK(state.recentPlacementActive(recentCell,1799) && !state.recentPlacementActive(recentCell,1800));
+    state.recordLocalPlacement(recentCell,1800,25);
+    LHOLO_CHECK(state.consumeLocalPlacementRollback(recentCell,1840,1850));
+    state.observePlacementTick(26);
+    LHOLO_CHECK(state.recentPlacementActive(recentCell,3349) && !state.recentPlacementActive(recentCell,3350));
 
     constexpr std::int64_t suppressedCell = 0x23456789ALL;
     LHOLO_CHECK(!state.autoPlacementSuppressionsActive(100));
@@ -2257,6 +2283,11 @@ void testPlacementState() {
         && !state.rangeEnabled() && !state.manualMode());
     LHOLO_CHECK(state.placementMode() == lholo::place::PlacementMode::EasyMulti);
     LHOLO_CHECK(state.desiredMode() == lholo::place::PlacementMode::EasyMulti);
+    auto const pauseEpoch=state.manualInputEpoch();
+    state.pauseAssist(true);
+    LHOLO_CHECK(!state.easyMultiPlacementActive() && !state.enabled() && !state.easyMultiInputActive(true));
+    LHOLO_CHECK(state.desiredMode()==lholo::place::PlacementMode::EasyMulti && state.manualInputEpoch()!=pauseEpoch);
+    state.pauseAssist(false);
     LHOLO_CHECK(state.easyMultiPlacementActive());
     LHOLO_CHECK(!state.easyMultiInputActive(false));
     LHOLO_CHECK(state.easyMultiInputActive(true));
@@ -2510,7 +2541,8 @@ void testStructureUiState() {
         {toggleEasySlot, 0, 0},
         {toggleRangeSlot, 0, 0},
         {toggleMultiSlot, 0, 0},
-        {lholo::input::hotkeyIndex(lholo::input::HotkeyId::Radial), 0, 0}
+        {lholo::input::hotkeyIndex(lholo::input::HotkeyId::Radial), 0, 0},
+        {lholo::input::hotkeyIndex(lholo::input::HotkeyId::PauseAssist), 0, 0}
     }};
     for (auto const& expected : expectedDefaults) {
         LHOLO_CHECK(expected.slot < lholo::input::kHotkeyCount);
@@ -3662,6 +3694,30 @@ int runStructureBlocksCompactTests();
 int runCorrectionBulkEventTests();
 static void testLayerAdvance() {
     using namespace lholo::structure;
+    using lholo::place::detail::isNeighborConnectionState;
+    LHOLO_CHECK(isNeighborConnectionState("minecraft:oak_fence","minecraft:connection_east"));
+    LHOLO_CHECK(isNeighborConnectionState("minecraft:cobblestone_wall","wall_post_bit"));
+    LHOLO_CHECK(isNeighborConnectionState("minecraft:brick_wall","wall_connection_type_west"));
+    LHOLO_CHECK(!isNeighborConnectionState("minecraft:oak_fence_gate","direction"));
+    LHOLO_CHECK(!isNeighborConnectionState("minecraft:wall","wall_block_type"));
+    LHOLO_CHECK(!isNeighborConnectionState("custom:oak_fence","connection_east"));
+    LHOLO_CHECK(!isNeighborConnectionState("minecraft:fence","wood_type"));
+    schematic::PendingIgnoreAdvance ignored;
+    schematic::ReportStamp stamp{};
+    stamp.worldEpoch=1; stamp.placementId=3; stamp.loadedGeneration=4;
+    stamp.layerMode=LayerDisplayMode::Single; stamp.layer=2;
+    ignored.arm(stamp);
+    auto other=stamp;
+    ++other.layer; ++other.sessionRevision;
+    LHOLO_CHECK(ignored.applies(other));
+    ++other.placementOrigin.x;
+    LHOLO_CHECK(!ignored.applies(other));
+    other=stamp; ++other.worldEpoch;
+    LHOLO_CHECK(!ignored.applies(other));
+    other=stamp; ++other.loadedGeneration;
+    LHOLO_CHECK(!ignored.applies(other));
+    other=stamp; ++other.placementId;
+    LHOLO_CHECK(!ignored.applies(other));
     lholo::structure::detail::AutoLayer tracker;
     lholo::projection::MaterialProgressKey key{};
     key.layerDisplayMode=LayerDisplayMode::Single;
@@ -3673,12 +3729,24 @@ static void testLayerAdvance() {
         progress.visiblePlaced=count;
         return tracker.observe(key,progress,4,time);
     };
+    progress.visibleTotal=progress.visiblePlaced=4;
+    LHOLO_CHECK(tracker.observe(key,progress,4,0,ignored.consumeAdvance(stamp))==0);
+    LHOLO_CHECK(!ignored.consumeAdvance(stamp) && tracker.observe(key,progress,4,650)==1);
+    tracker={};
+    LHOLO_CHECK(!ignored.consumeAdvance(stamp));
     LHOLO_CHECK(update(4,0)==0 && update(4,1000)==0);
     LHOLO_CHECK(update(3,1100)==0 && update(4,1200)==0 && update(4,1800)==0);
     LHOLO_CHECK(update(3,1810)==0 && update(4,1900)==0 && update(4,2550)==1);
+    key.displayLayer=3;
+    LHOLO_CHECK(update(4,2600)==0 && update(4,2800)==1);
+    key.displayLayer=2;
     LHOLO_CHECK(update(4,3500)==0);
     key.layerDisplayMode=LayerDisplayMode::FromCurrent;
     LHOLO_CHECK(update(3,3600)==0 && update(4,3700)==0 && update(4,4400)==-1);
+    key.displayLayer=1;
+    progress.visiblePlaced=progress.visibleTotal=0;
+    LHOLO_CHECK(tracker.observe(key,progress,4,4410)==0 && tracker.observe(key,progress,4,4610)==-1);
+    key.displayLayer=2;
     LHOLO_CHECK(update(3,4500)==0 && update(4,4600)==0);
     ++key.activationGeneration;
     LHOLO_CHECK(update(4,5400)==0);

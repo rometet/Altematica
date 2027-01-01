@@ -168,6 +168,27 @@ BuildProgress getBuildProgress() {
     return detail::getPublishedBuildProgress();
 }
 
+// Only credit incomplete visible cells. Leave live HUD and material counts intact.
+BuildProgress getLayerProgress(MaterialProgressKey const& key, std::span<std::size_t const> ignored) {
+    if (ignored.empty()) return getBuildProgress();
+    return detail::ProjectionSession::getInstance().withLockedState(
+        [&](detail::ProjectionState& state, overlay::BoundsWireframe&) {
+            auto progress=getBuildProgress();
+            if (!state.structure || state.structureGeneration!=key.structureGeneration
+                || state.activationGeneration!=key.activationGeneration || state.progressRevision!=key.progressRevision)
+                return progress;
+            for (auto index:ignored) {
+                if (index>=state.progressCorrect.size() || state.progressCorrect[index]) continue;
+                auto const& entry=state.structure->renderBlocks[index];
+                auto layer=detail::projectionLayer(*state.structure,entry,key.layerAxis,key.mirror,key.rotation);
+                if (detail::isLayerVisible(layer,key.layerDisplayMode,key.displayLayer,
+                    entry.materialIndex,entry.liquidMaterialIndex,key.layerAxis)
+                    && progress.visiblePlaced<progress.visibleTotal) ++progress.visiblePlaced;
+            }
+            return progress;
+        });
+}
+
 std::optional<MaterialProgressKey> getMaterialProgressKey() {
     return detail::ProjectionSession::getInstance().withLockedState(
         [](detail::ProjectionState& state, overlay::BoundsWireframe&)
@@ -182,7 +203,7 @@ std::optional<MaterialProgressKey> getMaterialProgressKey() {
                 state.structureGeneration,
                 state.activationGeneration,
                 state.progressRevision,
-                *state.cachedLayerDisplayMode,
+                state.cachedLayerDisplayMode->mode,
                 state.cachedDisplayLayer,
                 *state.cachedLayerAxis,
                 state.cachedRotation, state.cachedMirror,
@@ -205,7 +226,7 @@ std::optional<MaterialProgressSnapshot> captureMaterialProgress(
                 && state.structureGeneration == expected.structureGeneration
                 && state.activationGeneration == expected.activationGeneration
                 && state.progressRevision == expected.progressRevision
-                && state.cachedLayerDisplayMode == expected.layerDisplayMode
+                && state.cachedLayerDisplayMode && state.cachedLayerDisplayMode->mode == expected.layerDisplayMode
                 && state.cachedDisplayLayer == expected.displayLayer
                 && state.cachedLayerAxis == expected.layerAxis
                 && state.cachedRotation == expected.rotation && state.cachedMirror == expected.mirror

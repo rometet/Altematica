@@ -21,6 +21,7 @@
 #include "projection/runtime/ChunkAvailabilityQueue.h"
 #include <algorithm>
 #include <fstream>
+#include <cstdio>
 #include <set>
 #include <tuple>
 
@@ -386,6 +387,42 @@ template<class Check> void runSchematicChecks(Check check) {
     MaterialCount bed;bed.add(requiredItemRule("minecraft:bed",false,false).quantity,V::Missing);bed.add(requiredItemRule("minecraft:bed",false,true).quantity,V::Missing);
     check(bed.total==1 && bed.remaining()==1);
     MaterialCount slab;slab.add(2,V::Unknown);slab.add(2,V::Correct);check(slab.total==4 && slab.correct==2 && slab.remaining()==2);
+    // A clipped traversal must visit exactly the old visible air cells.
+    for (int rot=0;rot<4;++rot) for (int mirror=0;mirror<3;++mirror)
+    for (int a=0;a<=8;++a) for (int m=0;m<=3;++m) for (int layer=0;layer<=8;++layer) {
+        PlacementTransform pose{{8,6,7},{-40,60,13},rot,mirror};
+        auto axis=layerAxisFromInt(a);
+        auto mode=layerDisplayModeFromInt(m);
+        LoadedStructure::RegionBox box{1,2,1,6,3,5};
+        bool active=clipVerificationRegion(box,pose,axis,mode,layer);
+        bool equal=true;
+        for (int x=1;x<7;++x) for (int y=2;y<5;++y) for (int z=1;z<6;++z) {
+            bool included=active && x>=box.x && x<box.x+box.sizeX && y>=box.y && y<box.y+box.sizeY
+                && z>=box.z && z<box.z+box.sizeZ;
+            equal &= included==isLayerVisible(layerOf(pose,{x,y,z},axis),mode,layer,-1,-1,axis);
+        }
+        check(equal);
+    }
+    {
+        PlacementTransform pose{{128,64,128},{},0,0};
+        std::vector<LoadedStructure::RegionBox> region{{0,0,0,128,64,128}};
+        auto count=[&]{
+            RegionScanCursor scan;
+            std::size_t budget=3000000, cells=0;
+            while (scan.next(region,budget)) ++cells;
+            return cells;
+        };
+        auto full=count();
+        check(clipVerificationRegion(region[0],pose,LayerAxis::BottomToTop,LayerDisplayMode::Single,31));
+        auto single=count();
+        check(full==1048576 && single==16384);
+        std::printf("Verifier region cursor: full=%zu single=%zu cells (128x64x128)\n",full,single);
+    }
+    for (auto state:{V::Missing,V::WrongType,V::WrongState,V::Extra}) {
+        VerificationTally one;
+        one.add(state,true);
+        check(one.removeMismatch(state) && !one.removeMismatch(state) && one.total()==0 && one.extra==0);
+    }
     // Bounded region cursor, overlapping regions, empty boxes, gaps. A one
     // operation budget must still converge to exactly the union of cells.
     std::vector<LoadedStructure::RegionBox> boxes{{0,0,0,2,2,2},{1,1,1,2,2,2},{9,0,0,1,1,1},{0,0,0,0,1,1}};
@@ -400,6 +437,8 @@ template<class Check> void runSchematicChecks(Check check) {
     check(placementServerKey("example.com",19132)!=placementServerKey("example.com",19133));
     check(throws([&]{placementWorldKey("");}));check(throws([&]{placementServerKey("host",0);}));
     PlacementDocument d;SavedPlacement p;p.id=1;p.name="家";p.file="home.litematic";p.origin={-25,65,81};p.dimension=2;p.rotation=3;p.mirror=2;p.layerAxis=LayerAxis::SouthToNorth;p.layerMode=LayerDisplayMode::UpToCurrent;p.layer=3;p.visible=false;p.countExtras=false;
+    check(p.setIgnored({4,2,1},true) && p.setIgnored({0,0,0},true));
+    check(!p.setIgnored({4,2,1},true) && !p.ignores({1,2,4}));
     p.regions={{"exterior",false},{"wiring",false},{"region-1",true,RegionArea{4,5,6,8,9,10}}};
     d.placements.push_back(p);d.selected=1;check(decodePlacements(encodePlacements(d))==d);
     TransientPlacementCache dimensions;dimensions.remember(0,d);
@@ -410,6 +449,13 @@ template<class Check> void runSchematicChecks(Check check) {
     dimensions.clear();check(dimensions.size()==0 && !dimensions.find(39));
     for(int axis=0;axis<=8;++axis)for(int mode=0;mode<4;++mode){auto round=d;round.placements[0].layerAxis=layerAxisFromInt(axis);round.placements[0].layerMode=layerDisplayModeFromInt(mode);check(decodePlacements(encodePlacements(round))==round);}
     auto multiple=d;auto second=p;second.id=2;second.origin={-25,65,82};multiple.placements.push_back(second);
+    check(multiple.placements[1].setIgnored({4,2,1},false));
+    auto persisted=decodePlacements(encodePlacements(multiple));
+    check(persisted.placements[0].ignores({4,2,1}) && !persisted.placements[1].ignores({4,2,1}));
+    for (int r=0;r<4;++r) for (int m=0;m<3;++m) {
+        PlacementTransform t{{8,5,9},{100,43,-200},r,m};
+        check(persisted.placements[0].ignores(t.toLocal(t.toWorld({4,2,1}))));
+    }
     check(selectedPlacement(multiple)->id==1);check(!selectPlacement(multiple,99));check(multiple.selected==1);
     check(selectPlacement(multiple,2));check(removePlacement(multiple,1));check(multiple.selected==2);
     check(removePlacement(multiple,2));check(multiple.selected==0 && !selectedPlacement(multiple));
@@ -423,6 +469,9 @@ template<class Check> void runSchematicChecks(Check check) {
     auto decoded=decodePlacements(R"({"version":1,"placements":[{"file":"a.litematic"}],"selected":99,"future":true})");
     check(decoded.selected==0 && decoded.placements[0].layerAxis==LayerAxis::BottomToTop && decoded.placements[0].visible && decoded.placements[0].regions.empty());
     for(auto bad:{"{}","[]","{",R"({"version":99,"placements":[]})",R"({"version":1,"placements":[{"file":"../a.litematic"}]})",R"({"version":1,"placements":[{"id":1,"file":"a.litematic"},{"id":1,"file":"b.litematic"}]})",R"({"version":1,"placements":[{"file":"a.litematic","origin":[18446744073709551615,0,0]}]})"})check(throws([&]{decodePlacements(bad);}));
+    check(decoded.placements[0].ignored.empty());
+    for (auto invalid:{"null","[[-1,0,0]]","[[0,1]]","[[1.5,2,3]]","[[1,2,3],[1,2,3]]","[[18446744073709551615,0,0]]"})
+        check(throws([&]{decodePlacements(std::string(R"({"version":2,"placements":[{"file":"a.litematic","ignoredLocal":)")+invalid+"}]}");}));
     check(throws([&]{decodePlacements(std::string(kMaxPlacementDocument+1,' '));}));
     check(throws([&]{decodePlacements(std::string(100,'[')+std::string(100,']'));}));
     auto excessive=d;excessive.placements.resize(kMaxPlacements+1);check(throws([&]{encodePlacements(excessive);}));
@@ -446,6 +495,11 @@ template<class Check> void runSchematicChecks(Check check) {
     PlacementSession session;session.bind(path);auto initial=session.snapshot();check(initial.writable);
     check(session.replace(d,initial.revision));check(!session.replace({},initial.revision));
     PlacementSession reread;reread.bind(path);check(reread.snapshot().document==d);
+    auto reopened=reread.snapshot();
+    check(reopened.document.placements[0].setIgnored({4,2,1},false));
+    check(reread.replace(reopened.document,reopened.revision));
+    reread.clear();reread.bind(path);
+    check(!reread.snapshot().document.placements[0].ignores({4,2,1}));
     auto current=session.snapshot();auto unselected=current.document;unselected.selected=0;check(session.replace(unselected,current.revision));check(session.snapshot().document.selected==0);
     session.bind(dir/"other-dimension.json");check(session.snapshot().document.placements.empty());
     {std::ofstream out(path,std::ios::binary|std::ios::trunc);out<<"broken document";}

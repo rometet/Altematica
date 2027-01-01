@@ -136,7 +136,7 @@ struct MenuModel {
     int fastRestriction{};
     bool fastRetain{};
     int protectedSlots{};
-    bool restoreHand{}, failureHud{true}, autoLayer{};
+    bool restoreHand{}, failureHud{true}, autoLayer{}, layerRefill{};
     int easyPlaceMaxPerTick{4};
     bool legacyFastPlacement{};
     int autoPlacementBreakCooldownSeconds{10};
@@ -261,7 +261,8 @@ struct MenuActions {
     std::function<void(structure::SavedPlacement const&,std::uint64_t)> editPlacement;
     std::function<void(structure::MistakeFilter)> cycleMistake;
     std::function<void(structure::MistakeFilter)> setMistakeFilter;
-    std::function<void(structure::schematic::ReportStamp const&, std::size_t)> selectMistake;
+    std::function<void(structure::schematic::ReportStamp const&, std::size_t)> selectMistake, ignoreMistake;
+    std::function<void(structure::schematic::ReportStamp const&, structure::Cell)> restoreMistake;
     std::function<void()> clearMistakeTarget;
     std::function<void()> refreshShared;
     std::function<void(sync::Uuid const&)> loadShared, downloadShared, editShared, deleteShared;

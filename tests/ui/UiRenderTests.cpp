@@ -232,6 +232,11 @@ void testVerifierControls() {
     schematic::MistakeSelection selection;
     std::size_t rowCalls{},filterCalls{},verifyCalls{},cancelCalls{},resetCalls{},clearCalls{};
     MenuActions actions;
+    std::size_t ignoredIndex=99;
+    actions.ignoreMistake=[&](schematic::ReportStamp const& stamp,std::size_t index){
+        check(stamp==report->stamp,"ignore uses current report");
+        ignoredIndex=index;
+    };
     actions.selectMistake=[&](schematic::ReportStamp const& stamp,std::size_t index){
         ++rowCalls;check(stamp==report->stamp,"UI forwards exact immutable report stamp");
         check(selection.select(stamp,report->stamp,false,report->mismatches,index),"UI forwards selectable source index");
@@ -290,6 +295,10 @@ void testVerifierControls() {
         context->NavNextActivateFlags=ImGuiActivateFlags_None;frame();
     };
     auto* details=windowContaining("##VerifierDetails");check(details && details->Active,"selected detail panel exists");
+    auto* coords=windowContaining("##VerifierCoordinates");
+    check(coords && coords->Active,"coordinate actions visible");
+    context->NavNextActivateId=ImHashStr(lholo::i18n::tr(lholo::i18n::TextKey::VerifierIgnore),0,coords->GetID(4));
+    frame();check(ignoredIndex==4,"ignore only the selected coordinate within a grouped pair");
     context->NavNextActivateId=details->GetID(lholo::i18n::tr(lholo::i18n::TextKey::VerifierClearHighlight));
     frame();check(clearCalls==1 && !model.schematic.target,"clear uses existing highlight action");
     auto* window=ImGui::FindWindowByName("VerifierControlTest");
@@ -1235,7 +1244,9 @@ void testFeatureHotkeyControls() {
         lholo::i18n::TextKey::HotkeyOpenVerification,lholo::i18n::TextKey::HotkeyOpenMaterials,
         lholo::i18n::TextKey::HotkeyToggleEasyPlace,lholo::i18n::TextKey::HotkeyToggleRangePlace,
         lholo::i18n::TextKey::HotkeyToggleEasyPlaceMulti,
-        lholo::i18n::TextKey::HotkeyRadial};
+        lholo::i18n::TextKey::HotkeyRadial,
+        lholo::i18n::TextKey::HotkeyPauseAssist
+    };
     check(labels.size()==lholo::input::kHotkeyCount,"every hotkey slot has a label");
 
     MenuModel model;

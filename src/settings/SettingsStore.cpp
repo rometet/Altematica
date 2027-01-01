@@ -187,6 +187,7 @@ bool loadSettingsFile(std::filesystem::path const& path, Settings& out) {
         && it->get<double>()>=0 && it->get<double>()<=511) parsed.protectedSlots=it->get<int>();
     if (auto it=json.find("restoreHand"); it!=json.end() && it->is_boolean()) parsed.restoreHand=it->get<bool>();
     if (auto it=json.find("failureHud"); it!=json.end() && it->is_boolean()) parsed.failureHud=it->get<bool>();
+    if (auto it=json.find("layerRefill"); it!=json.end() && it->is_boolean()) parsed.layerRefill=it->get<bool>();
     if (auto it=json.find("autoLayer"); it!=json.end() && it->is_boolean()) parsed.autoLayer=it->get<bool>();
     if (auto const count = json.find("easyPlaceMaxPerTick");
         count != json.end() && count->is_number_integer()) {
@@ -271,7 +272,9 @@ bool loadSettingsFile(std::filesystem::path const& path, Settings& out) {
         return value->get<int>();
     };
     parsed.radialHotkey = readBinding("radialHotkey",255);
+    parsed.pauseAssistHotkey = readBinding("pauseAssistHotkey",255);
     parsed.radialHotkeyModifiers = readBinding("radialHotkeyModifiers",7);
+    parsed.pauseAssistHotkeyModifiers = readBinding("pauseAssistHotkeyModifiers",7);
     parsed.radialActions = input::defaultRadial;
     if (auto it = json.find("radialActions"); it != json.end() && it->is_array()
         && it->size() == parsed.radialActions.size()) {
@@ -412,6 +415,7 @@ void saveSettingsFile(std::filesystem::path const& path, Settings const& setting
         {"restoreHand",settings.restoreHand},
         {"failureHud",settings.failureHud},
         {"autoLayer",settings.autoLayer},
+        {"layerRefill",settings.layerRefill},
         {"easyPlaceMaxPerTick", std::clamp(settings.easyPlaceMaxPerTick, 1, 4)},
         {"autoPlacementBreakCooldownSeconds", settings.autoPlacementBreakCooldownSeconds},
         {"hudEnabled", settings.hudEnabled},
@@ -444,7 +448,9 @@ void saveSettingsFile(std::filesystem::path const& path, Settings const& setting
         {"toggleRangePlaceHotkey", settings.toggleRangePlaceHotkey},
         {"toggleRangePlaceHotkeyModifiers", settings.toggleRangePlaceHotkeyModifiers},
         {"radialHotkey", settings.radialHotkey},
+        {"pauseAssistHotkey", settings.pauseAssistHotkey},
         {"radialHotkeyModifiers", settings.radialHotkeyModifiers},
+        {"pauseAssistHotkeyModifiers", settings.pauseAssistHotkeyModifiers},
         {"radialActions", settings.radialActions},
         {"toggleEasyPlaceMultiHotkey", settings.toggleEasyPlaceMultiHotkey},
         {"toggleEasyPlaceMultiHotkeyModifiers", settings.toggleEasyPlaceMultiHotkeyModifiers},

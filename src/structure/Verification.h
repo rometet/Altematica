@@ -31,6 +31,15 @@ inline VerificationState classifyCell(bool covered, bool ready, bool expectedAir
 struct VerificationTally {
     std::uint64_t correct{}, missing{}, wrongType{}, wrongState{}, extra{}, unknown{}, unknownAir{};
     std::uint64_t total() const { return correct + missing + wrongType + wrongState + unknown; }
+    bool removeMismatch(VerificationState state) {
+        auto* count=state==VerificationState::Missing ? &missing
+            : state==VerificationState::WrongType ? &wrongType
+            : state==VerificationState::WrongState ? &wrongState
+            : state==VerificationState::Extra ? &extra : nullptr;
+        if (!count || !*count) return false;
+        --*count;
+        return true;
+    }
     void add(VerificationState state, bool expectsBlock) {
         switch (state) {
         case VerificationState::Correct: if (expectsBlock) ++correct; break;
@@ -88,6 +97,34 @@ inline bool retainNearest(std::vector<Mismatch>& heap,Mismatch row,std::size_t c
     }
     return true;
 }
+// Clip in source coordinates before traversing air. layerOf is affine with
+// slope +1 or -1 on exactly one source axis, including rotated/mirrored views.
+template<class Box>
+bool clipVerificationRegion(Box& b, PlacementTransform const& transform, LayerAxis axis,
+                            LayerDisplayMode mode, int layer) {
+    if (b.sizeX<=0 || b.sizeY<=0 || b.sizeZ<=0) return false;
+    if (mode==LayerDisplayMode::All) return true;
+    if (axis==LayerAxis::Material) return false;
+    Cell start{b.x,b.y,b.z};
+    auto const base=layerOf(transform,start,axis);
+    auto clip=[&](Cell next,int& origin,int& length) {
+        auto const slope=layerOf(transform,next,axis)-base;
+        if (!slope) return true;
+        auto const at=(static_cast<std::int64_t>(layer)-base)*slope;
+        bool const lower=mode==LayerDisplayMode::FromCurrent;
+        auto const lo=mode==LayerDisplayMode::Single || lower==(slope>0) ? (std::max)(at,std::int64_t{}) : 0;
+        auto const hi=mode==LayerDisplayMode::Single || lower!=(slope>0)
+            ? (std::min)(at+1,static_cast<std::int64_t>(length)) : length;
+        if (lo>=hi) return false;
+        origin+=static_cast<int>(lo);
+        length=static_cast<int>(hi-lo);
+        return true;
+    };
+    return clip({start.x+1,start.y,start.z},b.x,b.sizeX)
+        && clip({start.x,start.y+1,start.z},b.y,b.sizeY)
+        && clip({start.x,start.y,start.z+1},b.z,b.sizeZ);
+}
+
 // Unique source-region cells, including air. Every region step, emitted cell
 // and overlap comparison consumes budget, so even thousands of overlapping
 // litematic regions cannot monopolize a tick. Gaps never become expected air.

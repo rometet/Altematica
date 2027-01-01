@@ -15,6 +15,10 @@
 #include "plugin/LHolo.h"
 #include "io/AtomicOutput.h"
 #include "ll/api/mod/NativeMod.h"
+#include "ll/api/service/TargetedBedrock.h"
+#include "mc/client/game/ClientInstance.h"
+#include "mc/network/ClientNetworkSystem.h"
+#include "mc/network/GameConnectionInfo.h"
 #include "mc/client/player/LocalPlayer.h"
 #include "mc/world/level/Level.h"
 #include "mc/world/level/BlockSource.h"
@@ -27,6 +31,7 @@
 #include "mc/world/item/ItemStack.h"
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <mutex>
 #include <tuple>
 #include <fstream>
@@ -53,6 +58,7 @@ std::uint64_t gRegionSelectionPlacement{};
 std::string gRegionSelectionName;
 std::shared_ptr<Report const> gReport;
 MistakeSelection gSelection;
+PendingIgnoreAdvance gPendingAdvance;
 std::uint64_t gReportRevision{};
 std::uint64_t gFilterRevision{};
 std::filesystem::path gActivePath;
@@ -231,6 +237,7 @@ void reconcileProjection() {
     }catch(std::exception const& e){std::lock_guard lock(gMutex);if(gProjection.current(event->request)){gStatus=e.what();gProjection.discard(*event);}}
 }
 struct Job {
+    std::vector<LoadedStructure::RegionBox> airRegions;
     std::shared_ptr<LoadedStructure const> loaded;
     SavedPlacement placement;
     std::uint64_t revision{};
@@ -279,10 +286,17 @@ std::string describe(Block const* value) {
     }
     return result;
 }
-void retainMismatch(Job& job, Mismatch row) {
+void retainMismatch(Job& job, Mismatch row, Block const* expected, Block const* actual) {
     constexpr std::size_t cap = 512;
     auto const group = row.kind == VerificationState::Missing ? 0u : row.kind == VerificationState::WrongState ? 1u : 2u;
-    if(retainNearest(job.nearest[group],std::move(row),cap))job.result.truncated=true;
+    auto& heap=job.nearest[group];
+    if (heap.size()>=cap && !nearerMismatch(row,heap.front())) {
+        job.result.truncated=true;
+        return;
+    }
+    row.expected=describe(expected);
+    row.actual=describe(actual);
+    if(retainNearest(heap,std::move(row),cap))job.result.truncated=true;
 }
 void record(Job& job, Cell world, VerificationState state, Block const* expected, Block const* actual,
     bool expects,bool actualLiquid=false,bool actualExtra=false) {
@@ -290,7 +304,7 @@ void record(Job& job, Cell world, VerificationState state, Block const* expected
     ++job.result.checked;
     if (matchesFilter(state,MistakeFilter::Mistakes)) {
         auto const dx = static_cast<double>(world.x - job.observer.x), dy = static_cast<double>(world.y - job.observer.y), dz = static_cast<double>(world.z - job.observer.z);
-        retainMismatch(job,{state,world,describe(expected),describe(actual),dx*dx+dy*dy+dz*dz,actualLiquid,actualExtra});
+        retainMismatch(job,{state,world,{},{},dx*dx+dy*dy+dz*dz,actualLiquid,actualExtra},expected,actual);
     }
 }
 void scanBlock(Job& job, LocalPlayer& player) {
@@ -298,6 +312,7 @@ void scanBlock(Job& job, LocalPlayer& player) {
     Cell const local{entry.x,entry.y,entry.z};
     if (!visible(job,local,entry.materialIndex,entry.liquidMaterialIndex)) return;
     auto const world = job.transform.toWorld(local);
+    if (job.placement.ignores(local)) { ++job.result.checked; return; }
     BlockPos const pos{static_cast<int>(world.x),static_cast<int>(world.y),static_cast<int>(world.z)};
     auto& source = player.getDimensionBlockSource();
     bool const identity = job.placement.rotation == 0 && job.placement.mirror == 0;
@@ -305,15 +320,17 @@ void scanBlock(Job& job, LocalPlayer& player) {
     auto const* liquid = projection::detail::transformExpectedBlock(entry.liquid,job.rotation,job.mirror,identity);
     auto const& actual = source.getBlock(pos);
     auto const bubble=(expected && expected->getTypeName()=="minecraft:bubble_column") || actual.getTypeName()=="minecraft:bubble_column";
-    auto const& actualLiquid = bubble ? source.getExtraBlock(pos) : source.getLiquidBlock(pos);
+    auto const* actualLiquid = liquid ? &(bubble ? source.getExtraBlock(pos) : source.getLiquidBlock(pos)) : nullptr;
     auto const match = [&](Block const* e, Block const& a) {
         if(!e || placeholderBlock(e->getTypeName()) || !ready(source,pos,a))return VerificationState::Unknown;
-        return classifyCell(true,true,false,a.isAir(),
-            !e || block::placeableBaseName(e->getTypeName()) == block::placeableBaseName(a.getTypeName()),
-            !e || projection::detail::projectionStatesMatch(projection::detail::withFlattenedConnections(*e,source,pos),a),job.placement.countExtras);
+        if (a.isAir()) return VerificationState::Missing;
+        if (block::placeableBaseName(e->getTypeName())!=block::placeableBaseName(a.getTypeName()))
+            return VerificationState::WrongType;
+        return projection::detail::projectionStatesMatch(projection::detail::withFlattenedConnections(*e,source,pos),a)
+            ? VerificationState::Correct : VerificationState::WrongState;
     };
     auto const bodyState=expected?match(expected,actual):VerificationState::Ignored;
-    auto const liquidState=liquid?match(liquid,actualLiquid):VerificationState::Ignored;
+    auto const liquidState=liquid?match(liquid,*actualLiquid):VerificationState::Ignored;
     auto state=combineExpectedStates(bodyState,liquidState);
     bool solidInLiquidCell{};
     if(!expected && liquid && state!=VerificationState::Unknown && state!=VerificationState::Missing
@@ -323,19 +340,20 @@ void scanBlock(Job& job, LocalPlayer& player) {
     }
     bool const rowLiquid=!solidInLiquidCell && (!expected || (liquid && liquidState==state && bodyState!=state));
     auto const* rowExpected=rowLiquid?liquid:(expected?expected:liquid);
-    auto const* rowActual=rowLiquid?&actualLiquid:&actual;
+    auto const* rowActual=rowLiquid?actualLiquid:&actual;
     record(job,world,state,rowExpected,rowActual,true,rowLiquid,rowLiquid && bubble);
     // Material quantities are published by the common live ledger.
 
 }
 void scanAir(Job& job, LocalPlayer& player,std::size_t& budget) {
-    auto const cell=job.air.next(job.loaded->regions,budget);
+    auto const cell=job.air.next(job.airRegions,budget);
     if(!cell)return;
     auto const local=*cell;
     if(!visible(job,local))return;
     if(job.loaded->renderBlocks.find(static_cast<int>(local.x),
         static_cast<int>(local.y),static_cast<int>(local.z))) return;
     auto const world = job.transform.toWorld(local);
+    if (job.placement.ignores(local)) { ++job.result.checked; return; }
     BlockPos const pos{static_cast<int>(world.x),static_cast<int>(world.y),static_cast<int>(world.z)};
     auto& source = player.getDimensionBlockSource(); auto const& actual = source.getBlock(pos);
     auto const state = classifyCell(true,ready(source,pos,actual),true,actual.isAir(),false,false,job.placement.countExtras);
@@ -349,6 +367,8 @@ Snapshot snapshot() {
     std::lock_guard lock(gMutex);
     if(gReport && !reportCurrent(structure))invalidateVerification();
     Snapshot s{gSession.snapshot(),gFiles,gReport,{},contextValid(),gDimension,gFeet,detail::pathToUtf8(library()),gStatus,gSelection.filter()};
+    if (s.worldAvailable && gWorldKey.starts_with("session-") && s.status.empty())
+        s.status="Session only: stable world or server identity unavailable.";
     if(!s.worldAvailable){s.report.reset();s.session.writable=false;}
     if(s.worldAvailable && gReport)if(auto target=gSelection.target(gReport->stamp))s.target=std::move(target->mismatch);
     s.phase=s.worldAvailable?gVerification.phase():VerificationPhase::NotVerified;
@@ -357,6 +377,12 @@ Snapshot snapshot() {
         s.activeProjectionAvailable=!gActivate && !gApply
             && activeBindingCurrent(structure,p->id)
             && placementCurrent(stampFor(*p,s.session.revision,structure.loaded->generation,1),structure);
+        if (s.activeProjectionAvailable) {
+            s.ignoreScope=stampFor(*p,s.session.revision,structure.loaded->generation,1);
+            auto const& loaded=*structure.loaded;
+            PlacementTransform transform{{loaded.sizeX,loaded.sizeY,loaded.sizeZ},p->origin,p->rotation,p->mirror};
+            for (auto [x,y,z]:p->ignored) s.ignored.push_back(transform.toWorld({x,y,z}));
+        }
         // Reject unloaded, unrelated and stale file metadata. A file switch
         // cannot borrow the previous placement's stored capture coordinates.
         if(s.worldAvailable && !gActivate && activeBindingCurrent(structure,p->id)
@@ -554,7 +580,9 @@ bool edit(SavedPlacement const& placement,std::uint64_t revision) {
     if(fileChanged && gRegionSelectionPlacement==placement.id){
         gRegionSelectionName.clear();gRegionSelectionPlacement=0;
     }
-    *it=placement; if(!change(snap,std::move(d)))return false;
+    *it=placement;
+    if (fileChanged) it->ignored.clear();
+    if(!change(snap,std::move(d)))return false;
     if(snap.document.selected==placement.id){
         gProjection.invalidate(true,!fileChanged && !regionsChanged);
         if(fileChanged || regionsChanged){
@@ -613,6 +641,86 @@ bool selectMistake(ReportStamp const& stamp,std::size_t index) {
     if(!reportCurrent(structure)){retireReport();return false;}
     return gSelection.select(stamp,gReport->stamp,gReport->running,gReport->mismatches,index);
 }
+namespace {
+// The caller holds gMutex. Commit to the placement file before publishing any
+// new report, so a failed write leaves both the UI and auto layer unchanged.
+bool saveException(ReportStamp const& stamp, Cell world, bool enabled,
+                   detail::StructureSessionSnapshot const& structure) {
+    auto session=gSession.snapshot();
+    if (stamp.sessionRevision!=session.revision || stamp.worldEpoch!=gWorldEpoch
+        || stamp.dimension!=gDimension || stamp.placementId!=gActiveId
+        || session.document.selected!=gActiveId || !activeBindingCurrent(structure,gActiveId)
+        || !placementCurrent(stamp,structure)) return false;
+    auto const& loaded=*structure.loaded;
+    PlacementTransform transform{{loaded.sizeX,loaded.sizeY,loaded.sizeZ},stamp.placementOrigin,
+                                 stamp.placementRotation,stamp.placementMirror};
+    for (auto& p:session.document.placements) if (p.id==gActiveId) {
+        if (!p.setIgnored(transform.toLocal(world),enabled)) return false;
+        if (gSession.replace(std::move(session.document),session.revision)) {
+            gStatus.clear();
+            return true;
+        }
+        gStatus=gSession.snapshot().status;
+        return false;
+    }
+    return false;
+}
+}
+void ignoreMistake(ReportStamp const& stamp, std::size_t index) {
+    auto const structure=detail::StructureSession::getInstance().snapshot();
+    std::lock_guard lock(gMutex);
+    if (!reportCurrent(structure) || gReport->running || gReport->stamp!=stamp
+        || index>=gReport->mismatches.size()) return;
+    auto const& row=gReport->mismatches[index];
+    auto next=std::make_shared<Report>(*gReport);
+    if (!next->tally.removeMismatch(row.kind) || !saveException(stamp,row.world,true,structure)) return;
+    if (row.kind!=VerificationState::Extra) gPendingAdvance.arm(stamp);
+    // Each verified position contributes one combined body/liquid result.
+    next->mismatches.erase(next->mismatches.begin()+index);
+    next->stamp.sessionRevision=gSession.snapshot().revision;
+    if (++gReportRevision==0) ++gReportRevision;
+    next->stamp.reportRevision=gReportRevision;
+    auto selected=gSelection.target(stamp);
+    gSelection.clear();
+    if (selected) {
+        auto const& rows=next->mismatches;
+        for (std::size_t i=0;i<rows.size();++i)
+            if (rows[i].kind==selected->mismatch.kind && rows[i].expected==selected->mismatch.expected
+                && rows[i].actual==selected->mismatch.actual) {
+                gSelection.select(next->stamp,next->stamp,false,rows,i);
+                break;
+            }
+    }
+    gReport=std::move(next);
+}
+void restoreMistake(ReportStamp const& stamp, Cell world) {
+    auto const structure=detail::StructureSession::getInstance().snapshot();
+    {
+        std::lock_guard lock(gMutex);
+        if (!saveException(stamp,world,false,structure)) return;
+        gPendingAdvance={};
+        invalidateVerification();
+    }
+    verify();
+}
+LayerExceptions layerExceptions(std::uint64_t generation, bool consumeAdvance) {
+    auto const structure=detail::StructureSession::getInstance().snapshot();
+    std::lock_guard lock(gMutex);
+    LayerExceptions result;
+    if (!activeBindingCurrent(structure,gActiveId) || structure.loaded->generation!=generation) return result;
+    auto const session=gSession.snapshot();
+    auto const p=selectedPlacement(session.document);
+    if (!p || p->id!=gActiveId || p->ignored.empty()) return result;
+    auto const stamp=stampFor(*p,session.revision,generation,1);
+    if (!placementCurrent(stamp,structure)) return result;
+    auto const& loaded=*structure.loaded;
+    for (auto [x,y,z]:p->ignored) {
+        if (auto index=loaded.renderBlocks.find(static_cast<int>(x),static_cast<int>(y),static_cast<int>(z)))
+            result.indices.push_back(*index);
+    }
+    result.advance=consumeAdvance && gPendingAdvance.consumeAdvance(stamp);
+    return result;
+}
 void setMistakeFilter(MistakeFilter filter){std::lock_guard lock(gMutex);setFilter(filter);}
 void clearMistakeTarget(){std::lock_guard lock(gMutex);gSelection.clear();}
 void cycleMistake(MistakeFilter filter) {
@@ -631,7 +739,7 @@ std::optional<SelectedMistake> highlightTarget(std::uint64_t worldEpoch,int dime
         return gSelection.target(gReport->stamp);
     }catch(...){return {};}
 }
-void reset(){std::lock_guard lock(gMutex);gRegionOnlyActivation=false;gRegionSelectionPlacement=0;gRegionSelectionName.clear();gProjection.invalidate();gSession.clear();gTransientDimensions.clear();gWorldKey.clear();gAvailable=false;gActivate=false;gApply=false;gWorldEpoch=0;gActiveId=0;gActivePath.clear();invalidateVerification();}
+void reset(){std::lock_guard lock(gMutex);gRegionOnlyActivation=false;gRegionSelectionPlacement=0;gRegionSelectionName.clear();gProjection.invalidate();gPendingAdvance={};gSession.clear();gTransientDimensions.clear();gWorldKey.clear();gAvailable=false;gActivate=false;gApply=false;gWorldEpoch=0;gActiveId=0;gActivePath.clear();invalidateVerification();}
 void shutdown(){gJob.reset();reset();}
 void processControl() {
     reconcileProjection();
@@ -711,6 +819,22 @@ void tick(LocalPlayer& player) {
     if(key.empty() && !player.getLevel().isMultiplayerGame()) {
         try{key=placementWorldKey(player.getLevel().getLevelId());}catch(...){ }
     }
+    if (key.empty() && player.getLevel().isMultiplayerGame()) {
+        // Only direct endpoints identify a repeatable server. Relay addresses
+        // can be shared by unrelated sessions and must stay transient.
+        try {
+            auto client=ll::service::getClientInstance();
+            if (client && client->getLocalPlayer()==&player) {
+                auto const& info=client->getClientNetworkSystem().getConnectionInfo();
+                auto const type=info.mType;
+                if (type==Social::ConnectionType::IPv4 || type==Social::ConnectionType::IPv6) {
+                    auto const& host=info.mUnresolvedUrl.get().empty() ? info.mHostIpAddress.get() : info.mUnresolvedUrl.get();
+                    if (host!="0.0.0.0" && host!="::" && host.find_first_of("/?#@ ")==std::string::npos)
+                        key=placementServerKey(host,static_cast<unsigned>(info.mPort));
+                }
+            }
+        } catch (...) { /* No stable endpoint: keep this session isolated. */ }
+    }
     bool const stable=!key.empty() && !key.starts_with("session-");
     // Temporary Level identity keeps in-memory server dimensions together.
     // It is compared as a value only and is never persisted or dereferenced.
@@ -723,7 +847,7 @@ void tick(LocalPlayer& player) {
             else if(!stable)gTransientDimensions.remember(gDimension,gSession.snapshot().document);
             bool const freshRequest=gProjection.synchronizeWorld(view->worldEpoch,dim);
             gRegionSelectionPlacement=0;gRegionSelectionName.clear();
-            gSession.clear();gWorldKey=key;gWorldEpoch=view->worldEpoch;gDimension=dim;invalidateVerification();gActivePath.clear();gActiveId=0;
+            gPendingAdvance={};gSession.clear();gWorldKey=key;gWorldEpoch=view->worldEpoch;gDimension=dim;invalidateVerification();gActivePath.clear();gActiveId=0;
             if(stable)gSession.bind(LHolo::getInstance().getSelf().getConfigDir()/"placements"/key/("dimension-"+std::to_string(dim)+".json"));
             else {
                 gSession.bindTransient();
@@ -789,13 +913,15 @@ void tick(LocalPlayer& player) {
     }
     if(!gJob){
         Job j;j.loaded=loaded;j.placement=*p;j.revision=snap.revision;j.observer=checked ? Cell{(*checked)[0],(*checked)[1],(*checked)[2]} : p->origin;
+        j.transform={{loaded->sizeX,loaded->sizeY,loaded->sizeZ},p->origin,p->rotation,p->mirror};
         j.regionWork.push_back(0);
-        for(auto const& region:loaded->regions){
+        if (p->countExtras) for(auto region:loaded->regions){
+            if (!clipVerificationRegion(region,j.transform,p->layerAxis,p->layerMode,p->layer)) continue;
+            j.airRegions.push_back(region);
             auto const volume=static_cast<double>(std::max(0,region.sizeX))*std::max(0,region.sizeY)*std::max(0,region.sizeZ);
             j.regionWork.push_back(j.regionWork.back()+volume);
         }
         j.totalWork=static_cast<double>(loaded->renderBlocks.size())+j.regionWork.back();
-        j.transform={{loaded->sizeX,loaded->sizeY,loaded->sizeZ},p->origin,p->rotation,p->mirror};
         auto const size=j.transform.placedSize();
         if(!projection::detail::checkedProjectionOrigin({static_cast<int>(p->origin.x),static_cast<int>(p->origin.y),static_cast<int>(p->origin.z)},{0,0,0},{static_cast<int>(size.x),static_cast<int>(size.y),static_cast<int>(size.z)},0)){
             std::lock_guard lock(gMutex);invalidateVerification();gStatus="Verification placement is outside world bounds.";return;
@@ -817,16 +943,23 @@ void tick(LocalPlayer& player) {
     if(!gJob)return;
     auto& job=*gJob;
     // Finite game-tick work, completely outside mesh/render/upload paths.
-    constexpr std::size_t budget=256;
-    std::size_t remaining=budget-static_cast<std::size_t>(selectedRead);
-    while(remaining){
-        if(job.block<loaded->renderBlocks.size()){--remaining;scanBlock(job,player);}
-        else if(job.air.region<loaded->regions.size())scanAir(job,player,remaining);
-        else break;
+    // Keep all world reads on the tick thread. Cheap hidden/overlap steps
+    // can run in larger batches, but yield between batches on expensive scans.
+    auto const deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(2);
+    std::size_t remaining=4096-static_cast<std::size_t>(selectedRead);
+    while (remaining && (job.block<loaded->renderBlocks.size() || job.air.region<job.airRegions.size())) {
+        auto batch=(std::min)(remaining,std::size_t{32});
+        remaining-=batch;
+        while (batch) {
+            if (job.block<loaded->renderBlocks.size()) { --batch; scanBlock(job,player); }
+            else if (job.air.region<job.airRegions.size()) scanAir(job,player,batch);
+            else break;
+        }
+        if (std::chrono::steady_clock::now()>=deadline) break;
     }
     {
         auto progress=std::make_shared<Report>();progress->running=true;progress->checked=job.result.checked;progress->stamp=job.result.stamp;
-        auto const done=static_cast<double>(job.block)+job.regionWork[std::min(job.air.region,loaded->regions.size())]+job.air.index;
+        auto const done=static_cast<double>(job.block)+job.regionWork[job.air.region]+job.air.index;
         progress->progress=job.totalWork>0?static_cast<float>(std::clamp(done/job.totalWork,0.,1.)):1.f;
         auto const published=detail::StructureSession::getInstance().publishVerificationIfCurrent(structure,[&]{
             std::lock_guard lock(gMutex);
@@ -839,7 +972,7 @@ void tick(LocalPlayer& player) {
             gJob.reset();return;
         }
     }
-    if(job.block==loaded->renderBlocks.size() && job.air.region==loaded->regions.size()){
+    if(job.block==loaded->renderBlocks.size() && job.air.region==job.airRegions.size()){
         for(auto& rows:job.nearest)for(auto& row:rows)job.result.mismatches.push_back(std::move(row));
         std::sort(job.result.mismatches.begin(),job.result.mismatches.end(),nearerMismatch);
         job.result.running=false;

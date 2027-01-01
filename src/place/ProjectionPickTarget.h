@@ -17,6 +17,8 @@ class LocalPlayer;
 
 namespace lholo::place {
 
+void pickCarriedProjectionItem(LocalPlayer&,Block const&);
+
 struct ProjectionPickTarget {
     BlockPos     cell{};
     unsigned char face{};

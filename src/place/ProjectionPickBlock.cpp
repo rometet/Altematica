@@ -101,7 +101,7 @@ std::uint64_t       gNextRequestSerial{};
 std::atomic_uint32_t gTickThread{};
 std::atomic_uint64_t gSessionEpoch{1};
 std::atomic_bool     gWrongTickThreadReported{};
-// True only on the stack of requestCreativeProjectionPickBlock(); the executor
+// True only on the stack of requestProjectionPickBlock(); the executor
 // refuses to run in that context even if a future refactor calls it directly.
 thread_local bool tInsideWindowProcRequest{};
 thread_local bool tInsideDeferredNativePick{};
@@ -378,7 +378,7 @@ std::string pickItemSummary(ItemStack const& item) {
 
 } // namespace
 
-bool requestCreativeProjectionPickBlock(std::uintptr_t gameWindow, bool foregroundGameWindow) {
+bool requestProjectionPickBlock(std::uintptr_t gameWindow, bool foregroundGameWindow) {
     // This function is called from the window procedure. It deliberately does
     // not touch ClientInstance, LocalPlayer, BlockSource, HitResult or any
     // world state: the window thread is not proven to own the simulation, and
@@ -558,7 +558,13 @@ void tickDeferredProjectionPickBlock(LocalPlayer& player) {
         }
     }
 
-    if (decideProjectionPickBlock(context) != ProjectionPickBlockAction::NativePick) {
+    context.survival = player.getPlayerGameType() == GameType::Survival;
+    auto const action=decideProjectionPickBlock(context);
+    if (action==ProjectionPickBlockAction::SelectCarried) {
+        pickCarriedProjectionItem(player,*target->block);
+        return;
+    }
+    if (action != ProjectionPickBlockAction::NativePick) {
         logger().info(
             "PICKBLOCK_FORWARD reason=policy creative={} input={} reach={} entity={} "
             "mapping={} ghost={} runtime={} gui={} capture={} bound={} serial={}",

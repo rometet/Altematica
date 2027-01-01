@@ -6,6 +6,7 @@
 #include "place/PlacementExecutor.h"
 #include "structure/MaterialTracker.h"
 #include "structure/MaterialGrabRules.h"
+#include "place/HotbarPolicy.h"
 #include "structure/InventoryContents.h"
 #include "structure/StructureUiState.h"
 #include "structure/StructureSession.h"
@@ -101,6 +102,7 @@ struct SilentSession {
     std::vector<Slot> slots;
     std::optional<ItemStackRequestId> requestId;
     std::vector<BatchReceipt> batch;
+    std::shared_ptr<MaterialHudSnapshot const> armedHud;
     int successfulRequests{};
     DWORD ownerThread{};
     std::uint64_t ownerRuntime{};
@@ -191,6 +193,7 @@ bool armFromPacketBlock(BlockPos const& pos,char const* trigger) {
     if(sess.phase!=SilentSession::Phase::Idle)return false;
     sess={};
     sess.phase=SilentSession::Phase::Armed;
+    sess.armedHud=hud;
     sess.begun=GetTickCount64();
     auto const& id=block.getTypeName();
     sess.expectedSource=id=="minecraft:barrel"
@@ -538,6 +541,7 @@ LL_TYPE_INSTANCE_HOOK(SilentUseHook,ll::memory::HookPriority::High,
             if(sess.phase==SilentSession::Phase::Idle) {
                 sess={};
                 sess.phase=SilentSession::Phase::Armed;
+                sess.armedHud=hud;
                 auto const blockId=target->getTypeName();
                 sess.expectedSource=blockId=="minecraft:barrel"
                     ? ContainerEnumName::BarrelContainer
@@ -569,7 +573,7 @@ bool submitBatch(LocalPlayer& player) {
         bool complete=true;
         auto counts=structure::countInventoryItems(player,&complete);
         auto hud=StructureUiState::getInstance().materialHudView();
-        if(!complete || !hud || !hud->ready){
+        if(!complete || !hud || !sess.armedHud || !currentGrabPlan(*sess.armedHud,*hud)){
             sess.phase=SilentSession::Phase::Closing;
             return false;
         }
@@ -577,6 +581,7 @@ bool submitBatch(LocalPlayer& player) {
         auto& inventory=player.getInventory();
         std::vector<GrabBatchDestination> destinations;
         for(int i=0;i<inventory.getContainerSize() && i<36;++i) {
+            if (hud->refill && place::fast::locked(i)) continue;
             auto const& held=inventory.getItem(i);
             if(held.isNull()) {destinations.push_back({i,0,64,{}});continue;}
             int const count=static_cast<int>(held.mCount);

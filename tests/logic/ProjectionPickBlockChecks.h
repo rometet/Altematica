@@ -32,10 +32,14 @@ inline void runProjectionPickBlockChecks(std::function<void(bool)> const& check)
     noEdge.middleButtonEdge = false;
     check(decideProjectionPickBlock(noEdge) == ProjectionPickBlockAction::ForwardToVanilla);
 
-    // Creative-only and in-game only.
+    // Only Creative may acquire an item. Survival may select carried items.
     auto survival = valid;
     survival.creative = false;
     check(decideProjectionPickBlock(survival) == ProjectionPickBlockAction::ForwardToVanilla);
+    survival.survival=true;
+    check(decideProjectionPickBlock(survival)==ProjectionPickBlockAction::SelectCarried);
+    survival.entityBeforeTarget=true;
+    check(decideProjectionPickBlock(survival)==ProjectionPickBlockAction::ForwardToVanilla);
     auto adventure = valid;
     adventure.creative = false;
     check(decideProjectionPickBlock(adventure) == ProjectionPickBlockAction::ForwardToVanilla);

@@ -2,6 +2,9 @@
 // thread; the worker consumes immutable palette metadata and correction deltas.
 #include "structure/MaterialTracker.h"
 #include "structure/MaterialGrabRules.h"
+#include "structure/LayerRefill.h"
+#include "place/PlacementFeedback.h"
+#include "place/HotbarPolicy.h"
 #include "structure/InventoryContents.h"
 #include "structure/NativeMaterialQuantity.h"
 #include "structure/MaterialObservation.h"
@@ -53,6 +56,9 @@ struct Ledger {
     bool live{};
     std::shared_ptr<Palette const> palette;
     ScopeCounts whole,visible;
+    bool refill{};
+    std::vector<std::size_t> excluded;
+    LayerNeeds layers;
     std::vector<std::uint8_t> observations;
     // Only multi-cell objects need an explicit relationship.
     std::unordered_map<std::size_t,std::size_t> partners;
@@ -62,6 +68,9 @@ struct Worker {
     std::optional<Ledger> baseline;
     std::shared_ptr<Palette const> palette;
     InventoryItemCounts inventory;
+    RefillSpace space;
+    bool refill{};
+    std::vector<std::size_t> excluded;
     bool inventoryComplete{};
     std::uint64_t nextScan{},nextInventory{},publishedToken{},publishedHudRevision{};
     bool dirty{true}, requested{};
@@ -131,10 +140,15 @@ bool visibleCell(Ledger const& l,StructureBlock const& entry){
     return projection::isLayerVisible(layer,l.key.layerDisplayMode,l.key.displayLayer,
         entry.materialIndex,entry.liquidMaterialIndex,l.key.layerAxis);
 }
+int sourceLayer(Ledger const& l,StructureBlock const& e) {
+    auto const& s=*l.palette->source;
+    return layerOf({{s.sizeX,s.sizeY,s.sizeZ},{},l.key.rotation,l.key.mirror},
+        {e.x,e.y,e.z},l.key.layerAxis);
+}
 void accumulate(Ledger& l,std::size_t index,bool add,bool body=true,bool liquid=true){
     auto const& cells=l.palette->source->renderBlocks;
     auto entry=cells[index];
-    auto apply=[&](Definition const* d,MaterialUnits value,bool visible){
+    auto apply=[&](Definition const* d,MaterialUnits value,bool visible,std::optional<std::size_t> peer={}){
         if(!d || !d->quantity)return;
         auto update=[&](ScopeCounts& counts){
             auto& row=counts.rows[d->bucket];
@@ -142,6 +156,25 @@ void accumulate(Ledger& l,std::size_t index,bool add,bool body=true,bool liquid=
             else if(!subtractUnits(row,value))throw std::runtime_error("material ledger delta mismatch");
         };
         update(l.whole);if(visible)update(l.visible);
+        if (!l.refill || !value.remaining() || !l.palette->rows[d->bucket].autoGrab) return;
+        auto excluded=[&](std::size_t i){return std::binary_search(l.excluded.begin(),l.excluded.end(),i);};
+        auto bucket=[&](StructureBlock const& cell) {
+            return refillLayer(sourceLayer(l,cell),l.key.displayLayer,l.key.layerDisplayMode);
+        };
+        int layer=excluded(index)?-1:bucket(entry);
+        if (peer && !excluded(*peer)) {
+            auto const other=bucket(cells[*peer]);
+            if (other>=0 && (layer<0 || other<layer)) layer=other;
+        }
+        if (layer<0) return;
+        auto& needs=l.layers[layer];
+        auto& units=needs[d->bucket];
+        if (add) addUnits(units,value);
+        else {
+            if (!subtractUnits(units,value)) throw std::runtime_error("refill delta mismatch");
+            if (!units.total) needs.erase(d->bucket);
+            if (needs.empty()) l.layers.erase(layer);
+        }
     };
     if(body)if(auto d=definition(*l.palette,entry.block);d && d->quantity){
         auto it=l.partners.find(index);
@@ -149,13 +182,14 @@ void accumulate(Ledger& l,std::size_t index,bool add,bool body=true,bool liquid=
         else {
             auto peer=it->second;
             if(index==materialPairOwner(index,peer,d->secondary))apply(d,pairedUnits(l.observations[index],l.observations[peer]),
-                visibleCell(l,entry)||visibleCell(l,cells[peer]));
+                visibleCell(l,entry)||visibleCell(l,cells[peer]),peer);
         }
     }
     if(liquid)if(auto d=definition(*l.palette,entry.liquid,true);d && d->quantity)
         apply(d,observedUnits(d->quantity,l.observations[index],true),visibleCell(l,entry));
 }
-Ledger buildLedger(std::shared_ptr<Palette const> palette, std::optional<Input> input, std::optional<Ledger> old) {
+Ledger buildLedger(std::shared_ptr<Palette const> palette, std::optional<Input> input, std::optional<Ledger> old,
+    bool refill,std::vector<std::size_t> excluded) {
     if(input && input->incremental && old && old->palette==palette && sameScope(old->key,input->key)) {
         auto l=std::move(*old);
         auto const& cells=palette->source->renderBlocks;
@@ -178,6 +212,8 @@ Ledger buildLedger(std::shared_ptr<Palette const> palette, std::optional<Input> 
     }
     Ledger l;l.palette=std::move(palette);l.live=input.has_value();
     if(input)l.key=input->key;
+    l.refill=refill && l.live;
+    l.excluded=std::move(excluded);
     auto const& cells=l.palette->source->renderBlocks;
     l.observations=input?std::move(input->materialTypePresent):std::vector<std::uint8_t>(cells.size(),0);
     if(l.observations.size()!=cells.size())throw std::runtime_error("material observation size mismatch");
@@ -214,6 +250,43 @@ MaterialListSnapshot makeView(Ledger const& l,ScopeCounts const& counts,Worker c
     }
     return view;
 }
+RefillSpace readRefillSpace(LocalPlayer& player) {
+    RefillSpace space;
+    auto& inventory=player.getInventory();
+    for(int i=0;i<std::clamp(inventory.getContainerSize(),0,36);++i) {
+        if (place::fast::locked(i)) continue;
+        auto const& held=inventory.getItem(i);
+        if (held.isNull()) { ++space.empty; continue; }
+        if (held.mUserData || !held.mCanPlaceOn.empty() || !held.mCanDestroy.empty()
+            || held.getAuxValue()!=0 || held.mCount<=0) continue;
+        auto const room=static_cast<int>(held.getMaxStackSize())-static_cast<int>(held.mCount);
+        if (room>0) space.merge[held.getTypeName()]+=room;
+    }
+    return space;
+}
+std::shared_ptr<MaterialHudSnapshot> refillView(Worker const& w,StructureUiState& ui,Ledger const& l) {
+    auto hud=std::make_shared<MaterialHudSnapshot>();
+    auto previous=ui.materialHudView();
+    std::optional<int> limit;
+    // Do not extend a shopping trip when an item is picked up or a slot opens.
+    // A full inventory with no possible move is not a trip yet. Recompute
+    // the entire range when the player makes room before the first pickup.
+    if (previous && previous->refill && !previous->requirements.empty()
+        && sameScope(previous->refill->key,l.key))
+        limit=previous->refill->last;
+    auto const first=l.key.displayLayer;
+    if (!w.inventoryComplete || !l.layers.contains(first)) return hud;
+    auto list=ui.materialListView();
+    static std::set<std::string> const empty;
+    auto const& ignored=list && list->scope.generation==l.key.structureGeneration ? list->ignored : empty;
+    auto plan=planLayerRefill(l.layers,l.palette->rows,ignored,first,limit,w.inventory,w.space);
+    if (plan.rows.empty() && !plan.partial) return hud;
+    hud->refill=MaterialHudSnapshot::Refill{l.key,plan.last,plan.slots,w.space.empty,plan.partial};
+    hud->requirements=std::move(plan.rows);
+    for(auto const& row:hud->requirements)
+        hud->available.push_back(availableMaterialCount(row,w.inventory,true).value_or(0));
+    return hud;
+}
 void publish(Worker& w,StructureUiState& ui,bool ready){
     if(!w.baseline)return;
     auto const session=StructureSession::getInstance().snapshot();
@@ -234,11 +307,27 @@ void publish(Worker& w,StructureUiState& ui,bool ready){
         visible.requirements.clear();visible.available.clear();visible.liveProgress=false;
     }
     if(StructureSession::getInstance().loaded()!=session.loaded)return;
-    if(ui.publishMaterialLedger(std::move(whole),std::move(visible),token,hudRev,ready,w.inventoryComplete)){
+    auto refill=ready && l.refill ? refillView(w,ui,l) : nullptr;
+    if(ui.publishMaterialLedger(std::move(whole),std::move(visible),token,hudRev,ready,w.inventoryComplete,std::move(refill))){
         w.publishedToken=token;w.publishedHudRevision=hudRev+1;w.dirty=false;
         w.publishedKey=ready?std::optional<Key>{l.key}:std::nullopt;
     }
 }
+}
+bool currentGrabPlan(MaterialHudSnapshot const& armed, MaterialHudSnapshot const& current) {
+    if (!current.ready || !current.availabilityComplete) return false;
+    if (!armed.refill || !current.refill) return !armed.refill && !current.refill;
+    auto const& key=current.refill->key;
+    if (!sameScope(armed.refill->key,key) || current.refill->last>armed.refill->last
+        || !place::fast::layerRefill || !place::fast::autoLayer || !clientOnlyGrabEnabled()) return false;
+    auto& session=StructureSession::getInstance();
+    auto const loaded=session.loaded();
+    auto const t=session.transform();
+    return loaded && loaded->generation==key.structureGeneration && t.visible
+        && t.layerDisplayMode==key.layerDisplayMode && supportsLayerRefill(t.layerDisplayMode)
+        && t.layerAxis==key.layerAxis
+        && t.displayLayer==key.displayLayer && t.rotation==key.rotation && t.mirror==key.mirror
+        && t.offsetX==key.offsetX && t.offsetY==key.offsetY && t.offsetZ==key.offsetZ;
 }
 void requestMaterialListRefresh(){StructureUiState::getInstance().requestMaterialList();}
 void requestMaterialHudAvailabilityRefresh(){
@@ -266,16 +355,38 @@ void tickMaterialTracker(LocalPlayer& player){
     bool const requested=ui.consumeMaterialListRequest();
     w.requested |= requested;
     bool const active=requested || (w.requested && !ui.materialListReady()) || ui.guiVisible() || ui.materialHudEnabled() || clientOnlyGrabEnabled();
-    if(!active)return;
+    if(!active && !w.refill)return;
     if(!w.palette)w.palette=makePalette(loaded);
     auto key=projection::getMaterialProgressKey();
     if(key && key->structureGeneration!=loaded->generation)key.reset();
     auto now=GetTickCount64();
     bool force=inventoryRequested.exchange(false,std::memory_order_acq_rel)|ui.consumeMaterialAvailabilityRefresh();
+    bool const refill=key && supportsLayerRefill(key->layerDisplayMode)
+        && key->layerAxis!=LayerAxis::Material && place::fast::layerRefill && place::fast::autoLayer
+        && clientOnlyGrabEnabled() && StructureSession::getInstance().transform().visible;
+    if (refill!=w.refill) {
+        w.refill=refill; w.dirty=true; force=true; w.nextScan=0;
+        // A pending delta may own the baseline. Retire its old grab target
+        // immediately even if the user disabled the last active HUD feature.
+        ui.retireMaterialLedgerProgress();
+        w.publishedKey.reset();
+    }
     if(force || now>=w.nextInventory){
+        if(refill) {
+            auto space=readRefillSpace(player);
+            w.dirty |= space!=w.space;
+            w.space=std::move(space);
+            auto ignored=schematic::layerExceptions(loaded->generation,false).indices;
+            std::sort(ignored.begin(),ignored.end());
+            w.excluded=std::move(ignored);
+        } else w.excluded.clear();
         bool complete{};auto inventory=countInventoryItems(player,&complete);
         w.dirty |= inventory!=w.inventory || complete!=w.inventoryComplete;
         w.inventory=std::move(inventory);w.inventoryComplete=complete;w.nextInventory=now+interval;
+    }
+    if(w.baseline && (w.baseline->refill!=w.refill || w.baseline->excluded!=w.excluded)) {
+        w.baseline.reset(); w.publishedKey.reset(); w.dirty=true; w.nextScan=0;
+        if (ui.materialHudView()) ui.retireMaterialLedgerProgress();
     }
     // Reject old layer/origin immediately even while a delta worker owns the baseline.
     if(w.publishedKey && (!key || !sameScope(*w.publishedKey,*key))){
@@ -284,11 +395,13 @@ void tickMaterialTracker(LocalPlayer& player){
     }
     auto const currentView=ui.materialListView();
     bool ready=w.baseline && w.baseline->live && key && sameScope(w.baseline->key,*key);
+    // Don't open a new trip using a consumed stack and pre-placement counts.
+    bool const awaitingProgress=ready && w.refill && w.baseline->key.progressRevision!=key->progressRevision;
     // Avoid presenting an obsolete transform while a fresh baseline is in flight.
     if(currentView && currentView->liveProgress && !ready && !w.pending){
         w.dirty=true;
     }
-    if(w.baseline && (w.dirty || requested || force || w.publishedToken!=ui.materialListToken() ||
+    if(w.baseline && !awaitingProgress && (w.dirty || requested || force || w.publishedToken!=ui.materialListToken() ||
         w.publishedHudRevision!=ui.materialHudRevision()))publish(w,ui,ready);
     if(!w.pending && now>=w.nextScan){
         bool need=!w.baseline || (key && (!w.baseline->live || w.baseline->key!=*key));
@@ -302,8 +415,8 @@ void tickMaterialTracker(LocalPlayer& player){
             auto old=input && input->incremental?std::move(w.baseline):std::optional<Ledger>{};
             if(old)w.baseline.reset();
             auto palette=w.palette;
-            w.pending.emplace(std::async(std::launch::async,[palette,input=std::move(input),old=std::move(old)]() mutable{
-                return buildLedger(std::move(palette),std::move(input),std::move(old));
+            w.pending.emplace(std::async(std::launch::async,[palette,input=std::move(input),old=std::move(old),refill,excluded=w.excluded]() mutable{
+                return buildLedger(std::move(palette),std::move(input),std::move(old),refill,std::move(excluded));
             }));
             w.nextScan=now+interval;
         }

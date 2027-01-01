@@ -86,7 +86,8 @@ constexpr std::array<HotkeyDefinition, input::kHotkeyCount> kHotkeyDefinitions{{
     {HotkeyId::ToggleEasyPlace, i18n::TextKey::HotkeyToggleEasyPlace},
     {HotkeyId::ToggleRangePlace, i18n::TextKey::HotkeyToggleRangePlace},
     {HotkeyId::ToggleEasyPlaceMulti, i18n::TextKey::HotkeyToggleEasyPlaceMulti},
-    {HotkeyId::Radial, i18n::TextKey::HotkeyRadial}
+    {HotkeyId::Radial, i18n::TextKey::HotkeyRadial},
+    {HotkeyId::PauseAssist, i18n::TextKey::HotkeyPauseAssist}
 }};
 
 } // namespace
@@ -226,6 +227,7 @@ MenuModel buildStructureMenuModel(float effectiveUiScale) {
     model.restoreHand=place::fast::restoreHand.load();
     model.failureHud=place::fast::failureHud.load();
     model.autoLayer=place::fast::autoLayer.load();
+    model.layerRefill=place::fast::layerRefill.load();
     model.easyPlaceMaxPerTick = place::getEasyPlaceMaxPerTick();
     // Non-destructive telemetry read. peek() never resets the counters, so
     // opening the page cannot hide the next periodic log line.
@@ -306,7 +308,8 @@ MenuModel buildStructureMenuModel(float effectiveUiScale) {
         input::hotkeyIndex(input::HotkeyId::OpenFiles),
         input::hotkeyIndex(input::HotkeyId::OpenVerification),
         input::hotkeyIndex(input::HotkeyId::OpenMaterials),
-        input::hotkeyIndex(input::HotkeyId::Radial)
+        input::hotkeyIndex(input::HotkeyId::Radial),
+        input::hotkeyIndex(input::HotkeyId::PauseAssist)
     };
     static_assert(kHotkeyDisplayOrder.size() == input::kHotkeyCount,
         "every hotkey slot needs exactly one display row");
@@ -414,6 +417,7 @@ void applyStructureMenuModel(MenuModel const& model, float effectiveUiScale) {
     if (place::fast::protectedSlots!=model.protectedSlots) { place::fast::protectedSlots=model.protectedSlots; changed=true; }
     if (place::fast::restoreHand!=model.restoreHand) { place::fast::restoreHand=model.restoreHand; changed=true; }
     if (place::fast::failureHud!=model.failureHud) { place::fast::failureHud=model.failureHud; changed=true; }
+    if (place::fast::layerRefill!=model.layerRefill) { place::fast::layerRefill=model.layerRefill; changed=true; }
     if (place::fast::autoLayer!=model.autoLayer) { place::fast::autoLayer=model.autoLayer; changed=true; }
     if (place::getEasyPlaceMaxPerTick() != maxPerTick) {
         place::setEasyPlaceMaxPerTick(maxPerTick);
@@ -681,6 +685,8 @@ MenuActions buildStructureMenuActions(bool& refreshModel, std::uint64_t captureR
     actions.clearMistakeTarget = [] { structure::schematic::clearMistakeTarget(); };
     actions.cycleMistake = [](auto filter) { structure::schematic::cycleMistake(filter); };
     actions.setMistakeFilter = [](auto filter) { structure::schematic::setMistakeFilter(filter); };
+    actions.ignoreMistake = structure::schematic::ignoreMistake;
+    actions.restoreMistake = structure::schematic::restoreMistake;
     actions.selectMistake = [](auto const& stamp, auto index) { (void)structure::schematic::selectMistake(stamp, index); };
     actions.browseStructure = [](std::string_view current) -> std::optional<std::string> {
         auto const selected = openStructureFile(structure::detail::pathFromUtf8(current));

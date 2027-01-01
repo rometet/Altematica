@@ -1,6 +1,7 @@
 #pragma once
 
 #include "structure/PlacementTransform.h"
+#include <array>
 #include <filesystem>
 #include <mutex>
 #include <optional>
@@ -31,6 +32,20 @@ struct SavedPlacement {
     LayerDisplayMode layerMode{LayerDisplayMode::All};
     int layer{};
     std::vector<RegionSetting> regions; // sparse overrides, omitted means enabled
+    // Sorted, unique schematic-local positions, independent of pose and load generation.
+    using Position = std::array<std::int64_t,3>;
+    std::vector<Position> ignored;
+    bool ignores(Cell c) const {
+        return std::binary_search(ignored.begin(),ignored.end(),Position{c.x,c.y,c.z});
+    }
+    bool setIgnored(Cell c,bool enabled) {
+        Position key{c.x,c.y,c.z};
+        auto it=std::lower_bound(ignored.begin(),ignored.end(),key);
+        if ((it!=ignored.end() && *it==key)==enabled) return false;
+        if (enabled) ignored.insert(it,key);
+        else ignored.erase(it);
+        return true;
+    }
     bool operator==(SavedPlacement const&) const = default;
 };
 struct PlacementDocument {

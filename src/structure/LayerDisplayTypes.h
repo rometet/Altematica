@@ -30,6 +30,20 @@ enum class LayerDisplayMode : int {
     FromCurrent   = 3,
 };
 
+constexpr bool supportsLayerRefill(LayerDisplayMode mode) {
+    return mode==LayerDisplayMode::Single || mode==LayerDisplayMode::UpToCurrent;
+}
+
+// A refill preview extends the current view only for rendering. It is never
+// serialized, sent to a shared placement, or used to change the working layer.
+struct ProjectionLayerFilter {
+    LayerDisplayMode mode{LayerDisplayMode::All};
+    int previewEnd{-1};
+    constexpr ProjectionLayerFilter() = default;
+    constexpr ProjectionLayerFilter(LayerDisplayMode value) : mode(value) {}
+    constexpr bool operator==(ProjectionLayerFilter const&) const = default;
+};
+
 [[nodiscard]] constexpr int toInt(LayerAxis value) {
     return static_cast<int>(value);
 }

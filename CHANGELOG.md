@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Add optional inventory-sized refills in Up to current layer and Single modes with auto advance and chest grab. Preview the target layers until stocked, then resume the working layer.
+- Ignore neighbor-derived connections on vanilla walls, fences, panes and bars in verification and build progress. Keep material and liquid checks.
+- Save ignored local coordinates per placement and apply them to verification and auto layer advancement across reloads and transforms. Direct multiplayer endpoints use separate placement files by address, port and dimension.
+- Update the completed report immediately when ignoring a coordinate. Bound scan work by time and step count, clip air checks to visible layers and skip air traversal when extra blocks are disabled.
+- Check Bedrock replacement rules for short grass, selected flowers, ferns and snow layers during assisted placement. Recheck the destination before use.
+- Ignore duplicate rollback notifications and extend the retry delay for repeated corrections at one cell.
+- Add an unbound hold-to-pause key and a session-only radial guard for manual main-hand block placement.
+- Middle-click visible ghosts in Survival to select carried stacks. Respect protected slots and require a verified native backpack swap.
+- Continue automatic layer advancement through completed or empty layers after finishing a layer.
+- Append eight radial actions without renumbering saved bindings. Existing layouts stay unchanged.
+- Skip hidden projection rays and reuse hotbar identities during eviction. Material counting, retrieval and stacking are unchanged.
+
 ## Altematica v26.60.2 (2027-01-01)
 
 - Updated the lip catalog description and multilingual guides. Added a Fast Easy Place illustration and a comparison with LHolo. No gameplay changes.

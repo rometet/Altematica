@@ -94,6 +94,8 @@ constexpr std::size_t kToggleRangePlaceHotkeyIndex
 constexpr std::size_t kToggleEasyPlaceMultiHotkeyIndex
     = input::hotkeyIndex(input::HotkeyId::ToggleEasyPlaceMulti);
 
+std::atomic_int pauseKey{};
+constexpr auto kPauseSlot = input::hotkeyIndex(input::HotkeyId::PauseAssist);
 constexpr auto kRadialSlot = input::hotkeyIndex(input::HotkeyId::Radial);
 std::atomic_uint radialKey{};
 std::atomic<HWND> radialWindow{};
@@ -582,6 +584,11 @@ bool isMouseHotkeyBound(unsigned int virtualKey) {
     return false;
 }
 
+bool placementViewAvailable() {
+    auto& session=detail::StructureSession::getInstance();
+    return session.visible() && session.hasLoaded() && !projection::isDimensionSuspended();
+}
+
 bool shouldShowProjectedBlockName() {
     auto const hud = uiState().hud();
     return hud.enabled && hud.showProjectedBlockName;
@@ -669,6 +676,15 @@ bool handleGuiHotkeyKeyDown(unsigned int virtualKey, bool allowDirectRoutes,std:
         allowDirectRoutes,false,isGuiVisible(),gameInput,
         uiState().uiInteractionBlocked(),uiState().nativeTextInputBlocked()};
     if(input::directMenuInputAllowed(directContext) && virtualKey!=VK_F11) {
+        auto const pause = uiState().inputHotkey(kPauseSlot);
+        if (pause.key && pause.key == virtualKey && pause.modifiers == modifiers
+            && !uiState().firstHotkeyConflict(kPauseSlot) && now >= uiState().ignoreHotkeyUntil()) {
+            if (uiState().tryPressHotkey(kPauseSlot)) {
+                pauseKey = virtualKey;
+                place::pauseAssist(true);
+            }
+            return true;
+        }
         auto const binding = uiState().inputHotkey(kRadialSlot);
         if (!isGuiVisible() && gameInput && binding.key && binding.key == virtualKey
             && binding.modifiers == modifiers && !uiState().firstHotkeyConflict(kRadialSlot)
@@ -809,6 +825,7 @@ bool handleGuiHotkeyKeyUp(unsigned int virtualKey) {
     }
 
     bool const handled = uiState().releaseHotkeysForKey(virtualKey, GetTickCount64());
+    if (virtualKey && pauseKey == virtualKey && pauseKey.exchange(0)) place::pauseAssist(false);
     if (!virtualKey || radialKey.load() != virtualKey || !radialKey.exchange(0)) return handled;
     auto const window = radialWindow.load();
     auto const sector = radialSelection(window);
@@ -832,6 +849,14 @@ bool handleGuiHotkeyKeyUp(unsigned int virtualKey) {
     case A::Fast: uiState().queueToggleEasyPlaceMulti(); break;
     case A::Manual: uiState().queueToggleManualPlacement(); break;
     case A::Range: uiState().queueToggleRangePlace(); break;
+    case A::Load: uiState().queueLoadProjection(); break;
+    case A::NextMistake:
+    case A::Guard:
+    case A::CycleLayer:
+    case A::MaterialHud:
+    case A::AutoLayer:
+    case A::SeeThrough:
+    case A::Off:
     case A::Visibility:
     case A::AllLayers: pendingRadial = action; break;
     default: break;
@@ -858,6 +883,7 @@ bool handleProjectionOffsetWheel(short wheelDelta) {
 }
 
 void resetHotkeyState() {
+    if (pauseKey.exchange(0)) place::pauseAssist(false);
     radialKey = 0;
     uiState().resetHotkeyState();
 }
@@ -878,6 +904,14 @@ bool advanceCompletedLayer(detail::StructureSession& session,bool manualChange) 
         || projection::isDimensionSuspended()) {tracker={};return false;}
     auto const loaded=session.loaded();
     auto const key=projection::getMaterialProgressKey();
+    // A layer rebuild can span multiple polls. Never advance using the old
+    // snapshot, but keep the expected successor while it is being scanned.
+    if (tracker.continuing && loaded && tracker.layer && loaded->generation==tracker.layer->structureGeneration
+        && t.displayLayer==tracker.layer->displayLayer && t.layerAxis==tracker.layer->layerAxis
+        && t.layerDisplayMode==tracker.layer->layerDisplayMode && (!key || key->displayLayer!=t.displayLayer)) {
+        tracker.completeSince.reset();
+        return false;
+    }
     if (!loaded || !key || loaded->generation!=key->structureGeneration
         || key->layerDisplayMode!=t.layerDisplayMode || key->displayLayer!=t.displayLayer
         || key->layerAxis!=t.layerAxis || key->rotation!=t.rotation || key->mirror!=t.mirror
@@ -885,8 +919,10 @@ bool advanceCompletedLayer(detail::StructureSession& session,bool manualChange) 
         tracker={};
         return false;
     }
-    auto const step=tracker.observe(*key,projection::getBuildProgress(),
-        detail::maxLayerFor(*loaded,t.layerAxis,t.rotation),now);
+    auto const exceptions=schematic::layerExceptions(loaded->generation);
+    auto const progress=projection::getLayerProgress(*key,exceptions.indices);
+    auto const step=tracker.observe(*key,progress,
+        detail::maxLayerFor(*loaded,t.layerAxis,t.rotation),now,exceptions.advance);
     if (!step || projection::getMaterialProgressKey()!=key || session.loaded()!=loaded
         || session.transform()!=t) return false;
     return session.adjustDisplayLayer(step);
@@ -920,9 +956,26 @@ void processPendingActions() {
         && session.transform().layerDisplayMode != LayerDisplayMode::All;
     bool changed = pending.offsetX != 0 || pending.offsetY != 0 || pending.offsetZ != 0 || layerActionEnabled;
     auto const radial = pendingRadial.exchange(input::RadialAction::None);
-    if (session.hasLoaded() && radial == input::RadialAction::Visibility)
+    using A = input::RadialAction;
+    if (radial == A::NextMistake) schematic::cycleMistake(schematic::snapshot().filter);
+    if (radial == A::Guard) {
+        bool const enabled=place::toggleBuildGuard();
+        showActionHint(i18n::Message{enabled ? i18n::TextKey::GuardBuild : i18n::TextKey::HintAssistedDisabled});
+    }
+    if (radial==A::Off || radial==A::AutoLayer || radial==A::Guard
+        || radial==A::SeeThrough || radial==A::MaterialHud) changed=true;
+    if (radial == A::Off) {
+        place::setPlacementMode(place::PlacementMode::Off);
+        showActionHint(i18n::Message{i18n::TextKey::HintAssistedDisabled});
+    }
+    if (radial == A::AutoLayer) place::fast::autoLayer = !place::fast::autoLayer.load();
+    if (radial == A::MaterialHud) setMaterialHudEnabled(!materialHudEnabled());
+    if (radial == A::SeeThrough) projection::setMissingSeeThrough(!projection::getMissingSeeThrough());
+    if (radial == A::CycleLayer && session.hasLoaded())
+        changed = session.setLayerDisplayMode(layerDisplayModeFromInt((toInt(session.transform().layerDisplayMode)+1)%4)) || changed;
+    if (radial == A::Visibility && session.hasLoaded())
         changed = session.setVisible(!session.visible()) || changed;
-    if (session.hasLoaded() && radial == input::RadialAction::AllLayers) {
+    if (radial == A::AllLayers && session.hasLoaded()) {
         auto const mode = session.transform().layerDisplayMode;
         if (mode != LayerDisplayMode::All) previousLayerMode = mode;
         changed = session.setLayerDisplayMode(mode == LayerDisplayMode::All
@@ -988,7 +1041,8 @@ bool hasHudInfo() {
     if (!detail::StructureSession::getInstance().hasLoaded()) return false;
     // The material HUD renders independently of the projection HUD, so the
     // overlay must draw when it is enabled even if the projection HUD is off.
-    if (materialHudEnabled()) return true;
+    auto const refill=uiState().materialHudView();
+    if (materialHudEnabled() || (refill && refill->refill)) return true;
     auto const hud = uiState().hud();
     return hud.hasVisibleFields();
 }
@@ -1350,13 +1404,13 @@ void renderHud() {
 void renderMaterialHud() {
     if (isGuiVisible()) return;
     if (!hudContextAvailable()) return;
-    if (!materialHudEnabled()) return;
+    auto const owner = uiState().materialHudView();
+    if (!materialHudEnabled() && !(owner && owner->refill)) return;
     auto const hud = uiState().hud();
     if (!detail::StructureSession::getInstance().hasLoaded()) return;
     // Both vectors come from one immutable owner so they stay index-aligned. The
-    // tracker publishes only the current visible layer's missing materials;
+    // tracker publishes the working layer or a temporary refill range;
     // this present thread performs no structure or inventory scans.
-    auto const owner = uiState().materialHudView();
     detail::MaterialHudSnapshot const empty;
     auto const& snapshot = owner ? *owner : empty;
     auto const& materials = snapshot.requirements;
@@ -1438,7 +1492,12 @@ void renderMaterialHud() {
             auto p=ImGui::GetWindowPos(),s=ImGui::GetWindowSize();
             ImGui::SetWindowPos({std::clamp(p.x,0.f,std::max(0.f,displaySize.x-s.x)),std::clamp(p.y,0.f,std::max(0.f,displaySize.y-s.y))});
         }
-        ImGui::TextUnformatted(i18n::tr(i18n::TextKey::MaterialHudTitle));
+        if (snapshot.refill) {
+            auto const& r=*snapshot.refill;
+            auto const start=r.key.layerDisplayMode==LayerDisplayMode::UpToCurrent ? 0 : r.key.displayLayer;
+            ImGui::Text(i18n::tr(i18n::TextKey::LayerRefillRange),start,r.last,r.slots,r.freeSlots);
+            if (r.partial) ImGui::TextUnformatted(i18n::tr(i18n::TextKey::LayerRefillPartial));
+        } else ImGui::TextUnformatted(i18n::tr(i18n::TextKey::MaterialHudTitle));
         ImGui::Separator();
         std::uint64_t unconfirmed{};for(auto const& row:materials)unconfirmed+=row.unknown;
         if(unconfirmed)ImGui::TextDisabled("%s: %llu",i18n::tr(i18n::TextKey::MaterialsLedgerUnknown),static_cast<unsigned long long>(unconfirmed));
@@ -1446,6 +1505,8 @@ void renderMaterialHud() {
             ImGui::TextDisabled("%s", i18n::tr(i18n::TextKey::MaterialHudScanning));
         } else if (!snapshot.availabilityComplete) {
             ImGui::TextDisabled("%s", i18n::tr(i18n::TextKey::SchematicInventoryUnavailable));
+        } else if (missing.empty() && snapshot.refill && snapshot.refill->partial) {
+            ImGui::TextDisabled("%s",i18n::tr(i18n::TextKey::LayerRefillNoRoom));
         } else if (missing.empty()) {
             ImGui::TextColored(
                 ImVec4(0.55f, 0.85f, 0.40f, 1.0f),
@@ -1561,6 +1622,7 @@ void loadSettings() {
         place::fast::restoreHand=settings.restoreHand;
         place::fast::failureHud=settings.failureHud;
         place::fast::autoLayer=settings.autoLayer;
+        place::fast::layerRefill=settings.layerRefill;
         place::setEasyPlaceMaxPerTick(std::clamp(settings.easyPlaceMaxPerTick, 1, 4));
         place::setAutoPlacementBreakCooldownSeconds(
             std::clamp(settings.autoPlacementBreakCooldownSeconds, 0, 60)
@@ -1619,6 +1681,7 @@ void loadSettings() {
         uiState().setHotkey(
             kRadialSlot, std::clamp(settings.radialHotkey, 0, 255),
             std::clamp(settings.radialHotkeyModifiers, 0, 7));
+        uiState().setHotkey(kPauseSlot,settings.pauseAssistHotkey,settings.pauseAssistHotkeyModifiers);
         uiState().setRadialLayout(settings.radialActions);
         uiState().setHotkey(
             kToggleEasyPlaceMultiHotkeyIndex,
@@ -1693,6 +1756,7 @@ void saveSettings() {
         settings.restoreHand=place::fast::restoreHand.load();
         settings.failureHud=place::fast::failureHud.load();
         settings.autoLayer=place::fast::autoLayer.load();
+        settings.layerRefill=place::fast::layerRefill.load();
         settings.easyPlaceMaxPerTick = place::getEasyPlaceMaxPerTick();
         settings.autoPlacementBreakCooldownSeconds
             = place::getAutoPlacementBreakCooldownSeconds();
@@ -1738,6 +1802,9 @@ void saveSettings() {
         settings.toggleRangePlaceHotkey = toggleRangeHotkey.key;
         settings.toggleRangePlaceHotkeyModifiers = toggleRangeHotkey.modifiers;
         auto const radial = uiState().hotkey(kRadialSlot);
+        auto const pause = uiState().hotkey(kPauseSlot);
+        settings.pauseAssistHotkey = pause.key;
+        settings.pauseAssistHotkeyModifiers = pause.modifiers;
         settings.radialHotkey = radial.key;
         settings.radialHotkeyModifiers = radial.modifiers;
         settings.radialActions = uiState().radialLayout();
@@ -1929,6 +1996,8 @@ void clearProjectionSession(i18n::Message status) {
 
 void resetWorldSession() {
     radialKey = 0;
+    pauseKey = 0;
+    place::pauseAssist(false);
     pendingRadial = input::RadialAction::None;
     previousLayerMode = LayerDisplayMode::UpToCurrent;
     gRegionSourceCache.reset();

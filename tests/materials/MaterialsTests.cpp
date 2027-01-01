@@ -1,5 +1,6 @@
 #include "structure/StructureUiState.h"
 #include "structure/MaterialGrabRules.h"
+#include "structure/LayerRefill.h"
 #include "ui/MaterialsPage.h"
 #include "ui/MenuPages.h"
 #include "i18n/LanguageStore.h"
@@ -68,7 +69,110 @@ void testGrabPacking() {
         }
     }
 }
+void testLayerRefill() {
+    auto rows=fixture();
+    rows[1].stackSize=16;
+    rows[2].stackSize=1;
+    rows[3].sourceCells=true;
+    rows.push_back(rows[0]);
+    std::string const stone="minecraft:stone";
+    LayerNeeds layers;
+    using Mode=lholo::structure::LayerDisplayMode;
+    check(refillLayer(2,6,Mode::Single)==-1 && refillLayer(2,6,Mode::UpToCurrent)==6,
+        "lower gaps count only in cumulative mode");
+    check(refillLayer(6,6,Mode::UpToCurrent)==6 && refillLayer(7,6,Mode::UpToCurrent)==7,
+        "future layers retain independent capacity checks");
+    check(refillLayer(7,6,Mode::All)==-1 && refillLayer(7,6,Mode::FromCurrent)==-1,
+        "unrelated modes keep normal acquisition");
+    auto cumulative=[&](int i){return refillLayer(i,6,Mode::UpToCurrent);};
+    layers[cumulative(2)][0]={24,8,0};
+    lholo::structure::addUnits(layers[cumulative(6)][0],{64,16,0});
+    for (int i=7;i<=11;++i) layers[cumulative(i)][0]={64,0,0};
+    auto trip=planLayerRefill(layers,rows,{},6,{}, {},{5});
+    check(trip.last==10 && trip.slots==5 && computeGrabBudget(trip.rows,{},true).at(stone)==320,
+        "lower gap plus unfinished current and four future layers");
+    layers[cumulative(4)][1]={1,0,0};
+    trip=planLayerRefill(layers,rows,{},6,{}, {},{5});
+    check(trip.last==9 && computeGrabBudget(trip.rows,{},true)==MaterialGrabBudget{{stone,256},{"item_a",1}},
+        "reserve a slot for an earlier missing item before extending");
+    check(planLayerRefill(layers,rows,{},6,trip.last,{{stone,256},{"item_a",1}},{0}).rows.empty(),
+        "completed cumulative refill clears preview");
+    layers.clear();
+    layers[cumulative(1)][0]={64,48,0};
+    layers[cumulative(7)][0]={48,0,0};
+    trip=planLayerRefill(layers,rows,{},6,{}, {},{1});
+    check(trip.last==7 && computeGrabBudget(trip.rows,{},true).at(stone)==64,
+        "lower gap can start refill even when current layer is already built");
+    layers.clear();
+    for (int i=6;i<=11;++i) layers[i][0]={70,6,0};
+    layers[3][2]={100,0,0};
+    layers[8][3]={100,0,0};
+    auto plan=planLayerRefill(layers,rows,{},6,{}, {},{5});
+    check(plan.last==10 && plan.slots==5 && !plan.partial,"five layers from first unfinished layer");
+    check(computeGrabBudget(plan.rows,{},true)==MaterialGrabBudget{{stone,320}},"exclude placed and previous layers");
+    auto next=planLayerRefill(layers,rows,{},6,plan.last,{{stone,96}},{5,{{stone,32}}});
+    check(next.last==10 && next.slots==3 && computeGrabBudget(next.rows,{{stone,96}},true).at(stone)==224,
+        "keep endpoint after partial chest and extra free slot");
+    check(planLayerRefill(layers,rows,{},6,10,{{stone,320}},{3}).rows.empty(),"return to single after refill");
+    check(planLayerRefill(layers,rows,{},6,{},{{stone,64}},{5}).rows.empty(),"no new trip while current layer covered");
+    layers[8][1]={4,0,4};
+    check(planLayerRefill(layers,rows,{},6,{}, {},{5}).last==7,"stop before unconfirmed layer");
+    check(planLayerRefill(layers,rows,{rows[1].key},6,{}, {},{5}).last==10,"skip excluded materials");
+    layers.clear();
+    layers[6][0]={40,0,0}; layers[6][4]={24,0,0};
+    layers[7][1]={16,0,0};layers[8][2]={2,0,0};layers[9][0]={1,0,0};
+    auto mixed=planLayerRefill(layers,rows,{},6,{},{{stone,32}},{3,{{stone,32}}});
+    check(mixed.last==8 && mixed.slots==3 && mixed.rows.size()==3,"mixed stack sizes and shared identity");
+    check(computeGrabBudget(mixed.rows,{{stone,32}},true)==MaterialGrabBudget{{stone,32},{"item_a",16},{"item_b",2}},
+        "aggregate shared IDs before inventory subtraction");
+    auto partial=planLayerRefill(layers,rows,{},6,{},{{stone,12}},{0,{{stone,10}}});
+    check(partial.partial && partial.last==6 && computeGrabBudget(partial.rows,{{stone,12}},true).at(stone)==10,
+        "no empty slots, partial merge only");
+    auto full=planLayerRefill(layers,rows,{},6,{}, {},{0});
+    check(full.partial && full.rows.empty(),"no possible destination");
+    for (int size:{1,16,64}) for (int free=0;free<=36;++free) for (int each=1;each<=70;++each) {
+        rows[0].stackSize=size; layers.clear();
+        for (int i=0;i<9;++i) layers[i][0]={static_cast<unsigned>(each),0,0};
+        auto batch=planLayerRefill(layers,rows,{},0,{}, {},{free});
+        int fit=std::min(9,free*size/each);
+        auto amount=computeGrabBudget(batch.rows,{},true);
+        check(batch.partial==(fit==0) && batch.last==std::max(0,fit-1),"maximal whole-layer prefix");
+        check(amount[stone]==static_cast<unsigned>(fit?fit*each:free*size),"never overdraw slots or layers");
+    }
+}
+void testRefillHud() {
+    auto& ui=StructureUiState::getInstance();
+    ui.clearMaterials();
+    ui.setMaterialHudWhole(true);
+    auto token=ui.materialListToken();
+    MaterialListSnapshot whole,visible;
+    whole.scope=visible.scope={12,token};
+    whole.requirements=fixture();
+    visible.requirements={whole.requirements.front()};
+    auto hud=std::make_shared<MaterialHudSnapshot>();
+    hud->refill.emplace();
+    hud->refill->key.displayLayer=6;
+    hud->refill->last=10;
+    hud->requirements=visible.requirements;
+    hud->requirements[0].count=320;
+    hud->available={64};
+    check(ui.publishMaterialLedger(whole,visible,token,ui.materialHudRevision(),true,true,std::move(hud)),
+        "publish refill over whole HUD preference");
+    auto trip=ui.materialHudView();
+    check(trip->ready && trip->refill && trip->refill->last==10 && trip->requirements.size()==1
+        && trip->requirements[0].count==320 && trip->available[0]==64,"HUD and chest use one refill target");
+    check(ui.visibleMaterialListView()->requirements[0].count==128 && ui.materialListView()->requirements.size()==4,
+        "refill does not mutate normal accounting");
+    check(ui.publishMaterialLedger(whole,visible,token,ui.materialHudRevision(),true,true,
+        std::make_shared<MaterialHudSnapshot>()),"publish completed trip");
+    check(!ui.materialHudView()->refill && ui.materialHudView()->requirements.empty(),
+        "completion clears preview and prevents whole-projection overdraw");
+    ui.setMaterialHudWhole(false);
+    ui.clearMaterials();
+}
 void testMaterialGrabRules() {
+    testRefillHud();
+    testLayerRefill();
     testGrabPacking();
     auto req=fixture();
     req.push_back({"double stone",{},"minecraft:stone_stairs","minecraft:stone",32,64,"extra"});

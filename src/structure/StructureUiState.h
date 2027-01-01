@@ -10,6 +10,7 @@
 
 #include "i18n/Message.h"
 #include "structure/MaterialList.h"
+#include "projection/ProjectionTypes.h"
 #include "input/HotkeyTypes.h"
 #include "input/MenuRoute.h"
 #include "input/NativeTextInputState.h"
@@ -44,6 +45,12 @@ struct MaterialHudSnapshot {
     // A failed nested inventory read must not be shown as zero owned items.
     bool                             availabilityComplete{true};
     std::vector<bool> availabilityKnown;
+    struct Refill {
+        projection::MaterialProgressKey key;
+        int last{}, slots{}, freeSlots{};
+        bool partial{};
+    };
+    std::optional<Refill> refill;
 };
 
 struct HudStateSnapshot {
@@ -216,7 +223,8 @@ public:
     [[nodiscard]] std::shared_ptr<MaterialListSnapshot const> visibleMaterialListView() const;
     [[nodiscard]] std::pair<std::shared_ptr<MaterialListSnapshot const>,std::shared_ptr<MaterialListSnapshot const>> materialLedgerViews() const;
     bool publishMaterialLedger(MaterialListSnapshot whole, MaterialListSnapshot visible,
-        std::uint64_t expectedToken, std::uint64_t expectedHudRevision, bool ready, bool inventoryComplete);
+        std::uint64_t expectedToken, std::uint64_t expectedHudRevision, bool ready, bool inventoryComplete,
+        std::shared_ptr<MaterialHudSnapshot> refillHud = {});
     bool materialHudWhole() const { return mMaterialHudWhole.load(std::memory_order_acquire); }
     void setMaterialHudWhole(bool value);
     void retireMaterialLedgerProgress();

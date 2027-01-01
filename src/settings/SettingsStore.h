@@ -51,7 +51,7 @@ struct Settings {
     int fastRestriction{};
     bool fastRetain{};
     int protectedSlots{};
-    bool restoreHand{}, failureHud{true}, autoLayer{};
+    bool restoreHand{}, failureHud{true}, autoLayer{}, layerRefill{};
     int easyPlaceMaxPerTick{4};  // 2-4 native burst cap; 1 = single send
     int autoPlacementBreakCooldownSeconds{10};
     bool hudEnabled{true};
@@ -85,7 +85,9 @@ struct Settings {
     int toggleRangePlaceHotkeyModifiers{0};
     // Dedicated explicit high-speed variant key. Missing in older files => 0.
     int radialHotkey{};
+    int pauseAssistHotkey{};
     int radialHotkeyModifiers{};
+    int pauseAssistHotkeyModifiers{};
     input::RadialLayout radialActions = input::defaultRadial;
     int toggleEasyPlaceMultiHotkey{0};
     int toggleEasyPlaceMultiHotkeyModifiers{0};

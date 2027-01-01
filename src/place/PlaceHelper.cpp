@@ -69,6 +69,8 @@
 namespace lholo::place {
 namespace {
 
+std::atomic_bool buildGuard{};
+
 auto& placementState() {
     return detail::PlacementState::getInstance();
 }
@@ -249,7 +251,7 @@ LL_TYPE_INSTANCE_HOOK(
         origin(currentTick);
         return;
     }
-    // Creative projection Pick Block is deferred to this proven simulation
+    // Projection Pick Block is deferred to this proven simulation
     // callback. It runs even when no placement mode is active and before the
     // resource-pack lease, because picking must not depend on placement state.
     app::invokeNativeCallback([&] { tickDeferredProjectionPickBlock(*this); },
@@ -443,6 +445,18 @@ bool isLocalManualBuild(GameMode& gm) {
     return localPlayer && &gm.mPlayer == static_cast<Player*>(localPlayer);
 }
 
+bool guardBlocksBuild(GameMode& gm,BlockPos const& at,uchar face,HandSlot hand) {
+    if (!buildGuard || hand!=HandSlot::Mainhand || !gPlacementHooksReady || placementState().paused()
+        || placementState().placementMode()!=PlacementMode::Off) return false;
+    auto client=ll::service::getClientInstance();
+    auto* local=client ? client->getLocalPlayer() : nullptr;
+    if (!local || &gm.mPlayer!=local || !client->isInGameInputEnabled()) return false;
+    int const slot=local->getSelectedItemSlot();
+    if (slot<0 || slot>=9) return false;
+    auto const& item=local->getInventory().getItem(slot);
+    return !item.isNull() && item.mBlock && detail::guardRejects(*local,item,at,face,nullptr);
+}
+
 void cancelPendingManualPress() {
     placementState().cancelManualPress();
 }
@@ -491,6 +505,7 @@ LL_TYPE_INSTANCE_HOOK(
     auto const inputEpoch = placementState().manualInputEpoch();
     bool handled{};
     auto const succeeded = app::invokeNativeCallback([&] {
+      if (guardBlocksBuild(*this,pos,face,handSlot)) { handled=true; return; }
       if (isLocalManualBuild(*this)) {
         if (handSlot != HandSlot::Mainhand) return;
         if (isManualPlacementHeldItemAllowed(mPlayer)) {
@@ -633,6 +648,7 @@ LL_TYPE_INSTANCE_HOOK(
     if(!resourceLease)return origin(pos,face,handSlot,isSimTick);
     bool handled{};
     auto const succeeded = app::invokeNativeCallback([&] {
+      if (guardBlocksBuild(*this,pos,face,handSlot)) { handled=true; return; }
       if (isLocalManualBuild(*this)) {
         if (handSlot != HandSlot::Mainhand) return;
         if (isManualPlacementHeldItemAllowed(mPlayer)) {
@@ -677,7 +693,10 @@ LL_TYPE_INSTANCE_HOOK(
                 // A held tool/utility must still be able to interact normally.
                 if (!suppress && handSlot==HandSlot::Mainhand && !item.isNull() && item.mBlock) {
                     auto resourceLease=resourcepacks::state().enter(resourcepacks::Role::Projection);
-                    if (resourceLease && detail::shouldSuppressInteractivePlacementUse(mPlayer,at,face)) {
+                    if (resourceLease && buildGuard && !placementState().paused()
+                        && placementState().placementMode()==PlacementMode::Off)
+                        suppress=detail::guardRejects(*client->getLocalPlayer(),item,at,face,&hit);
+                    else if (resourceLease && detail::shouldSuppressInteractivePlacementUse(mPlayer,at,face)) {
                         suppress=true;
                     }
                 }
@@ -752,7 +771,20 @@ PlacementMode desiredPlacementMode() {
     return placementState().desiredMode();
 }
 
+void pauseAssist(bool paused) {
+    placementState().pauseAssist(paused);
+    fast::resetPress();
+}
+
+bool toggleBuildGuard() {
+    bool const enable=!buildGuard.load();
+    setPlacementMode(PlacementMode::Off);
+    buildGuard=enable;
+    return enable;
+}
+
 bool setPlacementMode(PlacementMode mode) {
+    buildGuard=false;
     auto const previous = placementState().placementMode();
     if (!placementState().setPlacementMode(mode)) return false;
     detail::cancelAllExternalRotationPlacements();
@@ -779,6 +811,7 @@ bool setPlacementMode(PlacementMode mode) {
 }
 
 std::optional<PlacementMode> togglePlacementMode(PlacementMode target) {
+    buildGuard=false;
     auto const next = placementState().toggleMode(target);
     if (!next) return std::nullopt;
     fast::resetPress();
@@ -806,6 +839,7 @@ std::optional<PlacementMode> togglePlacementMode(PlacementMode target) {
 bool applyPlacementModes(PlacementModes const& modes) {
     auto const previous = placementState().modes();
     if (!placementState().applyModes(modes)) return false;
+    if (modes.enabled || modes.manual || modes.range) buildGuard=false;
     detail::cancelAllExternalRotationPlacements();
     auto const current = placementState().modes();
     if (previous.enabled == current.enabled && previous.range == current.range
@@ -858,6 +892,7 @@ void resetDimensionSession() {
 }
 
 void resetWorldSession() {
+    buildGuard=false;
     fast::building=false; ++fast::presses;
     detail::cancelAllExternalRotationPlacements();
     resetProjectionPickSession();

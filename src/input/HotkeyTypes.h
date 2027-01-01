@@ -41,6 +41,7 @@ enum class HotkeyId : std::uint8_t {
     // its meaning. Pressing it selects EasyMulti, or returns to ordinary Easy.
     ToggleEasyPlaceMulti,
     Radial,
+    PauseAssist,
     Count
 };
 

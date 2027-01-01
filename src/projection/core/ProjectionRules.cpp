@@ -7,6 +7,7 @@
 // (at your option) any later version.
 
 #include "projection/core/ProjectionRules.h"
+#include "place/ManualPlacementRules.h"
 #include "structure/NativeBlockTransform.h"
 #include "projection/correction/StairShapeComparison.h"
 #include "mc/world/level/block/states/BuiltInBlockStates.h"
@@ -58,10 +59,11 @@ bool serializedHorizontalDirectionMatches(Block const& expected, Block const& ac
     return false;
 }
 
+template<class Ignore>
 bool serializedStatesMatchExcept(
     Block const& expected,
     Block const& actual,
-    std::string_view ignoredState
+    Ignore ignore
 ) {
     auto const* expectedStates = serializedBlockStates(expected);
     auto const* actualStates = serializedBlockStates(actual);
@@ -70,14 +72,14 @@ bool serializedStatesMatchExcept(
     std::size_t comparedExpected{};
     std::size_t comparedActual{};
     for (auto const& [key, value] : *expectedStates) {
-        if (key == ignoredState) continue;
+        if (ignore(key)) continue;
         ++comparedExpected;
         auto const found = actualStates->mTags.find(key);
         if (found == actualStates->mTags.end() || !(value == found->second)) return false;
     }
     for (auto const& [key, value] : *actualStates) {
         (void)value;
-        if (key != ignoredState) ++comparedActual;
+        if (!ignore(key)) ++comparedActual;
     }
     return comparedExpected == comparedActual;
 }
@@ -123,6 +125,12 @@ bool projectionStatesMatch(Block const& expected, Block const& actual) {
     auto const& typeName = expected.getTypeName();
     if (typeName != actual.getTypeName()) return false;
 
+    if (place::detail::isVanillaConnectivityPlacementBlock(typeName)) {
+        return serializedStatesMatchExcept(expected, actual, [&](std::string_view key) {
+            return place::detail::isNeighborConnectionState(typeName,key);
+        });
+    }
+
     // Daylight sensors update their output as lighting changes. Treat only
     // the native detector's RedstoneSignal as environmental; other states
     // and the normal/inverted block identity remain strict.
@@ -150,7 +158,7 @@ bool projectionStatesMatch(Block const& expected, Block const& actual) {
     // reset when a player places a sapling. Ignore only that growth bit; any
     // other present or future sapling state remains part of correction.
     if (isVanillaSaplingType(typeName)) {
-        return serializedStatesMatchExcept(expected, actual, "age_bit");
+        return serializedStatesMatchExcept(expected, actual, [](std::string_view key) { return key == "age_bit"; });
     }
 
     // Ignore only the dynamic native leaf decay bookkeeping flags. Species,

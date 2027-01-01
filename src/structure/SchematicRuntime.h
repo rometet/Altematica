@@ -40,6 +40,8 @@ struct Snapshot {
     // Present only for the current selected mcstructure whose file has an
     // explicit, valid structure_world_origin tag.
     std::optional<Cell> sourceWorldOrigin;
+    ReportStamp ignoreScope{};
+    std::vector<Cell> ignored;
     std::string selectedRegion; // transient UI selection, independent of visibility
 };
 Snapshot snapshot();
@@ -75,6 +77,13 @@ void cycleMistake(MistakeFilter filter);
 bool selectMistake(ReportStamp const& stamp,std::size_t index);
 void setMistakeFilter(MistakeFilter filter);
 void clearMistakeTarget();
+void ignoreMistake(ReportStamp const& stamp, std::size_t index);
+void restoreMistake(ReportStamp const& stamp, Cell world);
+struct LayerExceptions {
+    std::vector<std::size_t> indices;
+    bool advance{};
+};
+LayerExceptions layerExceptions(std::uint64_t generation, bool consumeAdvance=true);
 // Caller passes the already validated Current projection context. This getter
 // only takes the schematic mutex and never enters projection/session locks.
 std::optional<SelectedMistake> highlightTarget(std::uint64_t worldEpoch,int dimension,

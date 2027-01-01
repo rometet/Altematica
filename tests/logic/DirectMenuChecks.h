@@ -7,7 +7,7 @@ namespace lholo::tests {
 template<class Check> void runDirectMenuChecks(Check check) {
     using namespace input;
     check(static_cast<std::size_t>(HotkeyId::OpenPlaced)==12);
-    check(kHotkeyCount==20 && kDirectMenuHotkeyCount==4);
+    check(kHotkeyCount==21 && kDirectMenuHotkeyCount==4);
     check(static_cast<std::size_t>(HotkeyId::ToggleManualPlacement)==11);
     check(static_cast<std::size_t>(HotkeyId::ToggleEasyPlace)==16);
     check(static_cast<std::size_t>(HotkeyId::ToggleRangePlace)==17);

@@ -15,7 +15,7 @@ PlacementState& PlacementState::getInstance() {
     return instance;
 }
 
-bool PlacementState::enabled() const { return mEnabled.load(std::memory_order_acquire); }
+bool PlacementState::enabled() const { return !paused() && mEnabled.load(std::memory_order_acquire); }
 void PlacementState::setEnabled(bool enabled) {
     std::lock_guard lock(mManualInputMutex);
     bool const changed = mEnabled.load(std::memory_order_relaxed) != enabled
@@ -30,10 +30,10 @@ void PlacementState::setEnabled(bool enabled) {
 }
 
 bool PlacementState::easyMultiMode() const {
-    return mEasyMultiMode.load(std::memory_order_acquire);
+    return !paused() && mEasyMultiMode.load(std::memory_order_acquire);
 }
 
-bool PlacementState::rangeEnabled() const { return mRangeEnabled.load(std::memory_order_acquire); }
+bool PlacementState::rangeEnabled() const { return !paused() && mRangeEnabled.load(std::memory_order_acquire); }
 void PlacementState::setRangeEnabled(bool enabled) {
     std::lock_guard lock(mManualInputMutex);
     if (mRangeEnabled.load(std::memory_order_relaxed) == enabled) return;
@@ -42,7 +42,7 @@ void PlacementState::setRangeEnabled(bool enabled) {
     ++mModesRevision;
 }
 
-bool PlacementState::manualMode() const { return mManualMode.load(std::memory_order_acquire); }
+bool PlacementState::manualMode() const { return !paused() && mManualMode.load(std::memory_order_acquire); }
 void PlacementState::setManualMode(bool manual) {
     std::lock_guard lock(mManualInputMutex);
     auto const changed = mManualMode.load(std::memory_order_relaxed) != manual;
@@ -58,7 +58,16 @@ PlacementModes PlacementState::modes() const {
         mModesRevision};
 }
 
+void PlacementState::pauseAssist(bool value) {
+    std::lock_guard lock(mManualInputMutex);
+    if (mPaused.exchange(value)!=value) {
+        invalidateManualInputLocked(true);
+        clearAimSelection();
+    }
+}
+
 PlacementMode PlacementState::placementMode() const {
+    if (paused()) return PlacementMode::Off;
     std::lock_guard lock(mManualInputMutex);
     return modeFromFlags(
         mEnabled.load(std::memory_order_relaxed),
@@ -216,7 +225,7 @@ std::uint64_t PlacementState::manualInputEpoch() const {
 bool PlacementState::beginManualPress(std::uint64_t time, std::uint64_t inputEpoch) {
     std::lock_guard lock(mManualInputMutex);
     if (inputEpoch != mManualInputEpoch.load(std::memory_order_relaxed)
-        || !mManualMode.load(std::memory_order_relaxed)
+        || paused() || !mManualMode.load(std::memory_order_relaxed)
         || mManualHeld.load(std::memory_order_relaxed)) return false;
     mManualPressAt.store(time, std::memory_order_relaxed);
     mManualHeld.store(true, std::memory_order_release);
@@ -465,13 +474,17 @@ bool PlacementState::consumeLocalPlacementRollback(std::int64_t cell,std::uint64
     auto& proof=it->second;
     // A recent proven local image followed by air is a rollback candidate,
     // not a server ACK. Older breaks keep the normal user break cooldown.
+    // A replay of the same correction must not consume a newer proof or
+    // start the much longer manual mining cooldown.
+    if (destroyedAt>now) return false;
+    if (proof.lastRollback && destroyedAt==proof.lastRollback) return true;
     if(!proof.applied || destroyedAt<proof.at || destroyedAt-proof.at>1000)return false;
     if(proof.lastRollback==0 || destroyedAt<proof.lastRollback || destroyedAt-proof.lastRollback>2000)
         proof.failures=0;
     proof.lastRollback=destroyedAt;
-    if(proof.failures<3)++proof.failures;
+    if(proof.failures<4)++proof.failures;
     proof.applied=false;
-    auto const delay=proof.failures==1?0u:proof.failures==2?150u:500u;
+    auto const delay=proof.failures==1?0u:proof.failures==2?150u:proof.failures==3?500u:1500u;
     mRecentPlacements[cell]={now+delay};
     return true;
 }
@@ -588,6 +601,7 @@ bool PlacementState::restoreDesiredMode() {
 }
 
 void PlacementState::resetWorldSession() {
+    mPaused=false;
     {
         std::lock_guard lock(mManualInputMutex);
         mEnabled.store(false, std::memory_order_release);

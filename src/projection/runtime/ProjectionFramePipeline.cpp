@@ -40,7 +40,7 @@ void processProjectionOpaqueFrame(
     Vec3 const&                           cameraPosition,
     LegacyStructureSettings const&        transformSettings,
     ProjectionSectionBuildSettings const& buildSettings,
-    structure::LayerDisplayMode           layerDisplayMode,
+    structure::ProjectionLayerFilter           layerDisplayMode,
     int                                   displayLayer,
     structure::LayerAxis                  layerAxis
 ) {

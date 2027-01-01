@@ -26,6 +26,9 @@ helper=(root/'src/place/PlaceHelper.cpp').read_text(encoding='utf-8')
 route=out/'FastRoute.inc'
 route.write_text(helper[helper.index('enum class FastCall'):helper.index('LL_TYPE_INSTANCE_HOOK(FastContinueObserver')])
 executor=(root/'src/place/PlacementExecutor.cpp').read_text(encoding='utf-8')
+guard=out/'Guard.inc'
+guard.write_text(executor[executor.index('bool guardRejects('):executor.index('bool shouldSuppressInteractivePlacementUse(')])
+files.append(guard)
 opportunity=out/'FastOpportunity.inc'
 opportunity.write_text(executor[executor.index('bool fast::canRoute'):executor.index('#endif',executor.index('bool fast::canRoute'))])
 held=out/'FastHeld.inc'

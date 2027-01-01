@@ -77,6 +77,13 @@ void validate(PlacementDocument const& d) {
     if (d.placements.size() > kMaxPlacements) throw std::runtime_error("Too many placements");
     std::set<std::uint64_t> ids;
     for (auto const& p : d.placements) {
+        if (!std::is_sorted(p.ignored.begin(),p.ignored.end())
+            || std::adjacent_find(p.ignored.begin(),p.ignored.end())!=p.ignored.end())
+            throw std::runtime_error("Duplicate or unordered ignored coordinates");
+        for (auto const& cell:p.ignored)
+            for (auto n:cell)
+                if (n<0 || n>(std::numeric_limits<int>::max)())
+                    throw std::runtime_error("Invalid ignored coordinate");
         if (p.regions.size()>256)throw std::runtime_error("Too many region overrides");
         std::set<std::string> regionNames;
         int customCount=0;
@@ -113,6 +120,7 @@ std::string encodePlacements(PlacementDocument const& d) {
             {"rotation",p.rotation},{"mirror",p.mirror},{"visible",p.visible},
             {"countExtras",p.countExtras},{"layerAxis",toInt(p.layerAxis)},
             {"layerMode",toInt(p.layerMode)},{"layer",p.layer}};
+        if(!p.ignored.empty()) item["ignoredLocal"]=p.ignored;
         if(!p.regions.empty()){
             item["regions"]=nlohmann::json::array();
             for(auto const& region:p.regions){
@@ -160,6 +168,17 @@ PlacementDocument decodePlacements(std::string_view text) {
         p.layerAxis = layerAxisFromInt(field(v,"layerAxis",3));
         p.layerMode = layerDisplayModeFromInt(field(v,"layerMode",0));
         p.layer = (std::max)(0,field(v,"layer",0));
+        if(auto it=v.find("ignoredLocal");it!=v.end()){
+            if(!it->is_array()) throw std::runtime_error("Invalid ignored coordinates");
+            for(auto const& cell:*it){
+                if(!cell.is_array() || cell.size()!=3) throw std::runtime_error("Invalid ignored position");
+                for(auto const& n:cell)
+                    if(!n.is_number_integer() || n<0 || n>(std::numeric_limits<int>::max)())
+                        throw std::runtime_error("Invalid ignored coordinate");
+                p.ignored.push_back(cell.get<SavedPlacement::Position>());
+            }
+            std::sort(p.ignored.begin(),p.ignored.end());
+        }
         if(auto it=v.find("regions");it!=v.end()){
             if(!it->is_array() || it->size()>256)
                 throw std::runtime_error("Invalid region overrides array");

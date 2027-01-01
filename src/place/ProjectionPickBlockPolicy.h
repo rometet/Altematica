@@ -1,7 +1,7 @@
 // LHolo - Client-side projection renderer for Minecraft Bedrock Windows
 // Copyright (C) 2026  MarmieQi
 //
-// Pure decision policies for the creative-only "pick the projected ghost"
+// Pure decision policies for the "pick the projected ghost"
 // middle-click action. Native state access and the actual pick live in
 // ProjectionPickBlock.cpp; these headers stay engine-free so the request,
 // deferral and eligibility matrices can be tested deterministically.
@@ -12,8 +12,8 @@
 //      code, because the window thread is not proven to own the game simulation
 //      and an access violation cannot be caught by C++ try/catch.
 //   2. The LocalPlayer tick callback re-validates the same request, window,
-//      session, creative/local-player state and visible ghost before one native
-//      Pick Block call. Every rejected request is simply forgotten; the real
+//      session, game mode and visible ghost before selecting a carried item
+//      or calling Creative Pick Block. Every rejected request is simply forgotten; the real
 //      middle-button message was never consumed, so vanilla still owns it.
 
 #pragma once
@@ -198,6 +198,7 @@ enum class ProjectionPickBlockAction {
     // The crosshair is on one visible projected ghost in ordinary reach and
     // the native creative pick action may run on this simulation callback.
     NativePick,
+    SelectCarried,
 };
 
 struct ProjectionPickBlockContext {
@@ -224,13 +225,14 @@ struct ProjectionPickBlockContext {
     // A configured LHolo/middle-button binding owns this key press. Explicit
     // bindings win over the contextual pick action.
     bool middleBoundToHotkey{};
+    bool survival{};
 };
 
 [[nodiscard]] constexpr ProjectionPickBlockAction decideProjectionPickBlock(
     ProjectionPickBlockContext const& context
 ) noexcept {
     if (!context.middleButtonEdge) return ProjectionPickBlockAction::ForwardToVanilla;
-    if (!context.creative || !context.gameInputEnabled) {
+    if (context.creative==context.survival || !context.gameInputEnabled) {
         return ProjectionPickBlockAction::ForwardToVanilla;
     }
     if (!context.runtimeAvailable || !context.projectionAvailable) {
@@ -247,7 +249,7 @@ struct ProjectionPickBlockContext {
     if (!context.itemMappingSupported) {
         return ProjectionPickBlockAction::ForwardToVanilla;
     }
-    return ProjectionPickBlockAction::NativePick;
+    return context.survival ? ProjectionPickBlockAction::SelectCarried : ProjectionPickBlockAction::NativePick;
 }
 
 // ---------------------------------------------------------------------------

@@ -87,7 +87,7 @@ void pairProjectedChests(BlockSource& region, ProjectionState& state) {
 
 bool refreshProjectionLayerView(
     ProjectionState& state, BlockSource& region,
-    structure::LayerAxis axis, structure::LayerDisplayMode mode, int layer
+    structure::LayerAxis axis, structure::ProjectionLayerFilter mode, int layer
 ) {
     if (!state.worldLookup || !state.blockTessellator || state.placementBuildActive)
         return false;

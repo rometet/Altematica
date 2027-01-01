@@ -47,6 +47,7 @@ constexpr DefaultHotkey kDefaultHotkeyList[]{
     {0,       0},                                          // ToggleRangePlace  (appended)
     {0,       0},                                          // ToggleEasyPlaceMulti (appended)
     {0,       0},                                          // Radial
+    {0,       0},                                          // PauseAssist
 };
 // A missing row is a compile error instead of a silent value-initialized zero
 // that could put a default binding on the wrong slot.
@@ -616,7 +617,8 @@ void StructureUiState::retireMaterialLedgerProgress() {
     mMaterialHud.reset();++mMaterialHudRevision;
 }
 bool StructureUiState::publishMaterialLedger(MaterialListSnapshot whole, MaterialListSnapshot visible,
-    std::uint64_t expectedToken, std::uint64_t expectedHudRevision, bool ready, bool inventoryComplete) {
+    std::uint64_t expectedToken, std::uint64_t expectedHudRevision, bool ready, bool inventoryComplete,
+    std::shared_ptr<MaterialHudSnapshot> refillHud) {
     auto w=std::make_shared<MaterialListSnapshot>(std::move(whole));
     auto v=std::make_shared<MaterialListSnapshot>(std::move(visible));
     std::shared_ptr<MaterialListSnapshot const> previous;
@@ -628,10 +630,11 @@ bool StructureUiState::publishMaterialLedger(MaterialListSnapshot whole, Materia
     }
     if(previous && previous->scope==w->scope)w->ignored=previous->ignored;
     v->ignored=w->ignored;
-    auto h=std::make_shared<MaterialHudSnapshot>();
+    bool const overrideHud=static_cast<bool>(refillHud);
+    auto h=overrideHud?std::move(refillHud):std::make_shared<MaterialHudSnapshot>();
     auto const& source=hudWhole?*w:*v;
     h->ready=ready;h->availabilityComplete=inventoryComplete;
-    if(ready) for(std::size_t i=0;i<source.requirements.size();++i){
+    if(ready && !overrideHud) for(std::size_t i=0;i<source.requirements.size();++i){
         auto const& row=source.requirements[i];
         if(source.isIgnored(i) || !row.remaining())continue;
         h->requirements.push_back(row);

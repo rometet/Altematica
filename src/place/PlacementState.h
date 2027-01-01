@@ -181,6 +181,8 @@ public:
     // Applies one exclusive mode and remembers it as the desired mode. This is
     // the path used by the settings load, the toggle hotkeys and the menu.
     // Returns true only when the effective mode changed.
+    void pauseAssist(bool paused);
+    [[nodiscard]] bool paused() const { return mPaused.load(); }
     bool setPlacementMode(PlacementMode mode);
     // Keyboard-toggle semantics: the target route turns Off when it is already
     // the effective route, otherwise it replaces the current route. Returns the
@@ -316,6 +318,7 @@ private:
     std::atomic_uint64_t mPlacementSessionEpoch{};
     std::uint64_t mModesRevision{}; // Protected by mManualInputMutex.
 
+    std::atomic_bool mPaused{};
     std::atomic_bool     mEnabled{false};
     std::atomic_bool     mEasyMultiMode{false};
     std::atomic_bool     mRangeEnabled{false};

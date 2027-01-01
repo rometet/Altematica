@@ -758,7 +758,7 @@ std::optional<LRESULT> handleWindowMessage(HWND window, UINT message, WPARAM wPa
         }
     }
 
-    // Creative-only contextual pick: one ordinary middle click on a visible
+    // Contextual pick: one ordinary middle click on a visible
     // projected ghost. An explicit middle-button hotkey or an active rebind
     // capture was handled above and therefore wins. This only records one
     // request for the next LocalPlayer simulation tick; it never resolves a
@@ -767,7 +767,7 @@ std::optional<LRESULT> handleWindowMessage(HWND window, UINT message, WPARAM wPa
     // still receives every middle click, including ineligible ones.
     if (!gShuttingDown.load(std::memory_order_acquire)
         && (message == WM_MBUTTONDOWN || message == WM_MBUTTONDBLCLK)) {
-        (void)place::requestCreativeProjectionPickBlock(
+        (void)place::requestProjectionPickBlock(
             reinterpret_cast<std::uintptr_t>(window),
             isForegroundGameWindow(window) && !companion::isVisible());
     }

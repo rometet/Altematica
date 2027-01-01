@@ -82,6 +82,7 @@ struct LoadedStructure {
 
 void requestOpenGui();
 bool isGuiVisible();
+bool placementViewAvailable();
 bool shouldShowProjectedBlockName();
 bool isInputTransitionBlocked();
 // True while the LHolo menu owns keyboard and mouse input. Keep input guards

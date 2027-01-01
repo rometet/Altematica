@@ -22,7 +22,7 @@ struct ProjectionPlacementSettings {
     int  offsetX{};
     int  offsetY{};
     int  offsetZ{};
-    structure::LayerDisplayMode layerDisplayMode{structure::LayerDisplayMode::All};
+    structure::ProjectionLayerFilter layerDisplayMode{structure::LayerDisplayMode::All};
     int  displayLayer{};
     structure::LayerAxis layerAxis{structure::LayerAxis::Y};
     bool identityTransform{};
@@ -32,7 +32,7 @@ struct ProjectionPlacementSettings {
 // publish a new immutable view without replaying every schematic block.
 bool refreshProjectionLayerView(
     ProjectionState& state, BlockSource& region,
-    structure::LayerAxis axis, structure::LayerDisplayMode mode, int layer
+    structure::LayerAxis axis, structure::ProjectionLayerFilter mode, int layer
 );
 
 bool rebuildProjectionPlacement(

@@ -244,20 +244,25 @@ WorldEventInterest makeProjectionWorldEventInterest(
 
 bool isLayerVisible(
     int layer,
-    structure::LayerDisplayMode layerDisplayMode,
+    structure::ProjectionLayerFilter layerDisplayMode,
     int displayLayer,
     int materialIndex,
     int secondaryMaterialIndex,
     structure::LayerAxis layerAxis
 ) {
+    auto const mode=layerDisplayMode.mode;
+    if (structure::supportsLayerRefill(mode) && layerDisplayMode.previewEnd>=displayLayer
+        && layerAxis!=structure::LayerAxis::Material)
+        return (mode==structure::LayerDisplayMode::UpToCurrent || layer>=displayLayer)
+            && layer<=layerDisplayMode.previewEnd;
     if (layerAxis == structure::LayerAxis::Material) {
         // Full material view is still a full projection view. Extra world
         // blocks have no schematic material index, but correction must not
         // disappear merely because the UI grouping is set to materials.
-        if (layerDisplayMode == structure::LayerDisplayMode::All) return true;
+        if (mode == structure::LayerDisplayMode::All) return true;
         auto const materialVisible = [&](int index) {
             if (index < 0) return false;
-            switch (layerDisplayMode) {
+            switch (mode) {
             case structure::LayerDisplayMode::Single: return index == displayLayer;
             case structure::LayerDisplayMode::UpToCurrent: return index <= displayLayer;
             case structure::LayerDisplayMode::FromCurrent: return index >= displayLayer;
@@ -266,7 +271,7 @@ bool isLayerVisible(
         };
         return materialVisible(materialIndex) || materialVisible(secondaryMaterialIndex);
     }
-    switch (layerDisplayMode) {
+    switch (mode) {
     case structure::LayerDisplayMode::Single: return layer == displayLayer;
     case structure::LayerDisplayMode::UpToCurrent: return layer <= displayLayer;
     case structure::LayerDisplayMode::FromCurrent: return layer >= displayLayer;

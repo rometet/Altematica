@@ -497,24 +497,6 @@ bool hasPlacementData(Stack const& item) {
     else return !item.userData.empty();
 }
 
-// Round 7: how many hotbar slots carry the same combined item identity. Used
-// only to prefer a lossless eviction when the hotbar is full: evicting one copy
-// leaves another copy still in the bar, so the set of distinct held materials
-// does not shrink. A backpack copy does not count, because moving the hotbar
-// stack next to it would remove that material from the bar. This never changes
-// placement identity matching.
-int hotbarCopyCount(Player& player, ItemStack const& item) {
-    if (item.isNull()) return 0;
-    auto& inventory = player.getInventory();
-    int copies = 0;
-    for (int slot = 0; slot < kHotbarSlots; ++slot) {
-        auto const& other = inventory.getItem(slot);
-        if (!fast::locked(slot) && !other.isNull() && !hasPlacementData(other)
-            && other.getIdAux() == item.getIdAux()) ++copies;
-    }
-    return copies;
-}
-
 // Round 7: tools, weapons, armor, food, buckets, projectiles and utility items
 // are not Easy Place building materials. A completely full hotbar must never
 // push one of these into the backpack while a block stack could be evicted
@@ -556,15 +538,27 @@ int chooseHotbarSwapTarget(Player& player, bool preferRecentFreeSlot) {
     }
     auto const history=placementState().materialHistory();
     auto const now=GetTickCount64();
+    // Read each unlocked stack once. The duplicate and rank callbacks can
+    // run repeatedly, but the hotbar cannot change within this calculation.
+    struct Candidate { int id; bool plain,eligible; };
+    std::array<Candidate,kHotbarSlots> candidates{};
+    bool const easy=placementState().placementMode()==PlacementMode::Easy;
+    for (int i=0;i<kHotbarSlots;++i) {
+        if (fast::locked(i)) continue;
+        auto const& stack=inventory.getItem(i);
+        if (stack.isNull() || hasPlacementData(stack)) continue;
+        candidates[i]={stack.getIdAux(),true,!isNonBuildingHotbarItem(stack)};
+    }
     return fast::replacementSlot(selected,
+        [&](int i){return candidates[i].eligible;},
         [&](int i){
-            auto const& item = inventory.getItem(i);
-            return !hasPlacementData(item) && !isNonBuildingHotbarItem(item);
+            for (int j=0;j<kHotbarSlots;++j)
+                if (i!=j && candidates[j].plain && candidates[j].id==candidates[i].id) return true;
+            return false;
         },
-        [&](int i){return hotbarCopyCount(player,inventory.getItem(i))>=2;},
         [&](int i){
             auto const& item=inventory.getItem(i);
-            return std::tuple{placementState().placementMode()==PlacementMode::Easy
+            return std::tuple{easy
                 && history.recurring(item.getIdAux(),now), placementState().hotbarSlotUsedAt(i),swapCount(item)};
         });
 }
@@ -1048,6 +1042,23 @@ int currentGlowLichenMask(Block const& live) {
     if(live.getTypeName()!="minecraft:glow_lichen")return -1;
     return detail::glowLichenMask(serializedState(live,"multi_face_direction_bits"));
 }
+bool replaceablePlantOrSnow(Block const& live) {
+    std::string_view n=live.getTypeName();
+    return n=="minecraft:short_grass" || n=="minecraft:tallgrass" || n=="minecraft:fern"
+        || n=="minecraft:snow_layer" || n=="minecraft:dandelion" || n=="minecraft:poppy"
+        || n=="minecraft:yellow_flower" || n=="minecraft:red_flower" || n=="minecraft:oxeye_daisy"
+        || n=="minecraft:cornflower" || n=="minecraft:blue_orchid" || n=="minecraft:azure_bluet"
+        || n=="minecraft:allium" || n=="minecraft:lily_of_the_valley"
+        || (n.starts_with("minecraft:") && n.ends_with("_tulip"));
+}
+
+bool canReplacePlant(BlockSource& region, BlockPos const& cell, Block const& ghost) {
+    auto const& live=region.getBlock(cell);
+    return replaceablePlantOrSnow(live) && live.getTypeName()!=ghost.getTypeName()
+        && !ghost.isAir() && !ghost.getMaterial().mLiquid && region.getExtraBlock(cell).isAir()
+        && live.getBlockType().canBeBuiltOver(live,region,cell,ghost.getBlockType());
+}
+
 bool canAddGlowLichenFace(Block const& live,Block const& ghost) {
     return ghost.getTypeName()=="minecraft:glow_lichen" &&
         detail::glowLichenNeedsFace(currentGlowLichenMask(live),
@@ -1222,9 +1233,11 @@ std::optional<ProjectionTarget> findProjectionTarget(
         BlockPos const cell{x, y, z};
         if (!region.getBlock(cell).isAir()) {
             if(!pickMode && !excluded(cell) && (region.getBlock(cell).getTypeName()=="minecraft:glow_lichen"
+                || replaceablePlantOrSnow(region.getBlock(cell))
                 || region.getBlock(cell).getBlockType().isSlabBlock())) {
                 auto const ghost=projection::queryProjection(player,cell);
                 if(ghost.block && (canAddGlowLichenFace(region.getBlock(cell),*ghost.block)
+                    || canReplacePlant(region,cell,*ghost.block)
                     || observeSlabMerge(cell,region.getBlock(cell),*ghost.block))
                     && !recentlyPlaced(cell,GetTickCount64())) {
                     auto selected = selectPlacementTarget(region,cell,dir,ghost.block);
@@ -1724,7 +1737,8 @@ detail::PlacementDispatchResult placeBlock(LocalPlayer& player, ProjectionTarget
             return detail::PlacementDispatchResult::Rejected;
     }
     if (!destination.isAir() && !merging
-        && (!target.block || !canAddGlowLichenFace(region.getBlock(target.cell),*target.block)))
+        && (!target.block || (!canAddGlowLichenFace(destination,*target.block)
+            && !canReplacePlant(region,target.cell,*target.block))))
         return detail::PlacementDispatchResult::Rejected;
     auto const* placing = stackBlock(item);
     if (!placing) placing = target.block;
@@ -2412,7 +2426,8 @@ bool resolveOrientedPlacement(
             return true;
         }
     }
-    if (!region.getBlock(cell).isAir() && !canAddGlowLichenFace(region.getBlock(cell),ghost)) return false;
+    if (!region.getBlock(cell).isAir() && !canAddGlowLichenFace(region.getBlock(cell),ghost)
+        && !canReplacePlant(region,cell,ghost)) return false;
     if(lichen) {
         int const current=currentGlowLichenMask(region.getBlock(cell));
         int const expected=detail::glowLichenMask(serializedState(ghost,"multi_face_direction_bits"));
@@ -3499,6 +3514,13 @@ void tickEasyPlaceImpl(
         else telemetry::count(telemetry::Event::Auto);
     }
 
+    // Receipt and stop processing above must run even while the view is hidden.
+    if (!structure::placementViewAvailable()) {
+        placementState().cancelManualPress();
+        placementState().clearAimSelection();
+        updateAimedProjectedBlockName(nullptr);
+        return;
+    }
     // Ray from the camera eye along the view direction against the projection.
     Vec3 origin = player->getEyePos();
     Vec3 const rawDir = player->getViewVector(1.0f);
@@ -4382,6 +4404,7 @@ void tickEasyPlaceImpl(
         // adopted; requiring it unchanged rejected legitimate exchanges.
         auto const& liveCell = region.getBlock(placement.cell);
         bool const addingFace = !liveCell.isAir() && (canAddGlowLichenFace(liveCell, *placement.block)
+            || canReplacePlant(region,placement.cell,*placement.block)
             || (placement.at==placement.cell && slabMergeFace(liveCell,*placement.block)==placement.face));
         if (addingFace) liveGhost = projection::queryProjection(*player, placement.cell);
         if (!liveGhost.block || (!addingFace && (!liveGhost.missing || !liveCell.isAir()))
@@ -4782,6 +4805,25 @@ ManualTargetStatus manualTargetStatusUnderCrosshair(Player& localPlayer) {
         : ManualTargetStatus::MissingMaterial;
 }
 
+bool guardRejects(LocalPlayer& p,ItemStack const& item,BlockPos const& at,uchar face,Vec3 const* hit) {
+    if (!structure::placementViewAvailable() || structure::isGuiVisible() || face>=6) return false;
+    auto& region=p.getDimensionBlockSource();
+    if (!p.isSneaking() && isInteractivePlacementSupport(region.getBlock(at))) return false;
+    int const slot=p.getSelectedItemSlot();
+    if (slot<0 || slot>=kHotbarSlots || p.getInventory().getItem(slot).getIdAux()!=item.getIdAux()) return true;
+    fast::Stop reason{};
+    auto target=fastPick(p,p.getEyePos(),p.getPickRange(),reason,nullptr,{});
+    if (!target || target->plan.at!=at || target->plan.face!=face) return true;
+    auto const v=target->plan.clickPos;
+    if (hit) {
+        auto same=[&](float x,float y,float z) {
+            return std::abs(v.x-x)<.002f && std::abs(v.y-y)<.002f && std::abs(v.z-z)<.002f;
+        };
+        if (!same(hit->x,hit->y,hit->z) && !same(hit->x+at.x,hit->y+at.y,hit->z+at.z)) return true;
+    }
+    return !fastPredict(p,*target,slot,{});
+}
+
 bool shouldSuppressInteractivePlacementUse(Player& player, BlockPos const& support, unsigned face) {
     auto const& state=placementState();
     if ((!state.enabled() && !state.manualMode() && !state.rangeEnabled())
@@ -4932,12 +4974,37 @@ NativeBuildResult executeNativeBuildRequest(
 
 } // namespace lholo::place::detail
 
+void pickCarriedProjectionItem(LocalPlayer& player, Block const& ghost) {
+    auto& state=placementState();
+    auto const now=GetTickCount64();
+    if (state.paused() || state.pendingInventorySwap()
+        || detail::rotationPlacementBusy(player) || detail::nativeBuildBusy(player)
+        || fast::held() || player.getPlayerGameType()!=GameType::Survival) return;
+    auto const found=findItemSlot(player,ghost);
+    if (!found.item || found.slot<0 || found.slot==player.getSelectedItemSlot()) return;
+    int slot=found.slot;
+    if (slot>=kHotbarSlots) {
+        if (now<state.nextSwapAt() || !detail::native_inventory_swap::nativeSwapEnabled(player)) return;
+        slot=chooseHotbarSwapTarget(player,true);
+        auto const epoch=state.placementSessionEpoch();
+        auto const hand=player.getSelectedItemSlot();
+        if (slot<0 || !tryNativePredictedSwap(player,found.slot,slot)) return;
+        auto client=ll::service::getClientInstance();
+        if (!client || client->getLocalPlayer()!=&player || epoch!=state.placementSessionEpoch()
+            || hand!=player.getSelectedItemSlot() || !client->isInGameInputEnabled()
+            || player.getPlayerGameType()!=GameType::Survival || !structure::placementViewAvailable()
+            || structure::isGuiVisible() || state.paused() || fast::locked(slot)
+            || findItemSlot(player,ghost).slot!=slot) return;
+    }
+    if (!fast::locked(slot) && selectActualHotbarSlot(player,slot)) state.noteHotbarSlotUsed(slot,now);
+}
+
 std::optional<ProjectionPickTarget> visibleProjectionPickTarget(LocalPlayer& player) {
     auto client = ll::service::getClientInstance();
     if (!client || client->getLocalPlayer() != &player) return std::nullopt;
-    // Creative is the only mode that may create/select an item from a ghost.
-    // Survival/adventure must keep vanilla's real-block/inventory behavior.
-    if (player.getPlayerGameType() != GameType::Creative) return std::nullopt;
+    auto const mode=player.getPlayerGameType();
+    if (mode!=GameType::Creative && mode!=GameType::Survival) return std::nullopt;
+    if (placementState().paused() || !structure::placementViewAvailable()) return std::nullopt;
     if (!client->isInGameInputEnabled()) return std::nullopt;
 
     Vec3 const origin = player.getEyePos();
@@ -4957,6 +5024,15 @@ std::optional<ProjectionPickTarget> visibleProjectionPickTarget(LocalPlayer& pla
     auto const target = findProjectionTarget(
         player, origin, dir, pickRange, 1, false, nullptr, true);
     if (!target || !target->block) return std::nullopt;
+    // Preserve the real-block pick when no usable carried stack exists.
+    if (mode==GameType::Survival) {
+        auto const found=findItemSlot(player,*target->block);
+        if (!found.item || fast::held() || placementState().pendingInventorySwap()
+            || detail::rotationPlacementBusy(player) || detail::nativeBuildBusy(player)
+            || (found.slot>=kHotbarSlots && GetTickCount64()<placementState().nextSwapAt())
+            || (found.slot>=kHotbarSlots && (!detail::native_inventory_swap::nativeSwapEnabled(player)
+                || chooseHotbarSwapTarget(player,true)<0))) return std::nullopt;
+    }
     return ProjectionPickTarget{
         target->cell, target->face, target->clickPos, target->block};
 }

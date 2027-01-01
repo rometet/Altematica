@@ -181,7 +181,7 @@ Ghost queryProjection(LocalPlayer& p,BlockPos a){
     auto& b=p.world.ghost[a];return {&b,!b.isAir() && p.world.getBlock(a).isAir()};
 }
 }
-namespace structure {bool isGuiVisible(){return state.gui;}}
+namespace structure {bool visible=true;bool placementViewAvailable(){return visible;}bool isGuiVisible(){return state.gui;}}
 namespace telemetry {enum class Event {NativeLocalConfirm};void count(Event){}}
 namespace ll::service {
 struct Client {
@@ -313,6 +313,12 @@ NativeBuildResult nativeBuildFromHit(LocalPlayer& p,NativeBuildRequest const&,Hi
 }
 }
 #include "place/FastPlacementTarget.inl"
+namespace guard_test {
+using ItemStack=Item;
+using detail::isInteractivePlacementSupport;
+constexpr int kHotbarSlots=9;
+#include "Guard.inc"
+}
 namespace projection::detail {
 bool checkedVoxelRayOrigin(Vec3,Vec3,float reach){return reach>0;}
 }
@@ -645,6 +651,22 @@ void checkParity(){
 }
 int main(){
     checkParity();
+    {
+        Scene a;
+        a.p.reach=8;
+        Vec3 const hit{8,.25f,.5f};
+        auto blocked=[&]{return guard_test::guardRejects(a.p,a.p.slots[0],{8,0,0},4,&hit);};
+        CHECK(!blocked());
+        a.p.slots[0]={glass,8};
+        CHECK(blocked());
+        a.p.slots[0]={stone,8};
+        a.p.world.ghost.clear();
+        CHECK(blocked());
+        structure::visible=false;
+        CHECK(!blocked());
+        structure::visible=true;
+        CHECK(!a.p.uses && !a.p.swaps && !a.p.equips);
+    }
     {
         Scene a;auto& client=ll::service::client;
         lholo::place::gGameTickThread=2;

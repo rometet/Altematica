@@ -28,6 +28,7 @@ parts=[section('constexpr int kHotbarSlots','std::int64_t packBlockPos'),
 # supplied outcome in scheduling tests; prediction state comparison is tested
 # separately using the unchanged placementPredictionMatches body.
 (out/'ConstantsBody.inc').write_text(parts[0],encoding='utf-8')
+parts.append(section('void pickCarriedProjectionItem(', '} // namespace lholo::place\n'))
 (out/'ExecutorBodies.inc').write_text('\n'.join(parts[1:]),encoding='utf-8')
 planner_parts=[section('ProjectionTarget selectPlacementTarget','// Voxel raycast'),
                section('template <class F>\nvoid forEachClickCandidate','// Read a serialized Bedrock'),

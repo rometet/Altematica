@@ -137,7 +137,7 @@ std::optional<ProjectionCellBox> projectionSectionLocalIntersection(
 
 bool isLayerVisible(
     int layer,
-    structure::LayerDisplayMode layerDisplayMode,
+    structure::ProjectionLayerFilter layerDisplayMode,
     int displayLayer,
     int materialIndex = -1,
     int secondaryMaterialIndex = -1,

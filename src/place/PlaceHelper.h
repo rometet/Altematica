@@ -54,6 +54,8 @@ PlacementMode desiredPlacementMode();
 // only when the effective mode changed. This is the only production mutator
 // for the selected route; the legacy per-flag setters were removed so runtime
 // state and the persisted desired mode cannot drift apart.
+void pauseAssist(bool paused);
+bool toggleBuildGuard();
 bool setPlacementMode(PlacementMode mode);
 // Toggle one route from its key: the active route turns Off, otherwise the
 // target becomes the single active route. Returns the new mode, or nullopt when

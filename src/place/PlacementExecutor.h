@@ -34,6 +34,7 @@ bool shouldSuppressRepeatedTrapdoorUse(Player& player, BlockPos const& pos, bool
 bool queuedPlacementPathVisible(LocalPlayer&, BlockPos const& cell, BlockPos const& support, Vec3 const& relative);
 bool queuedPredictionMatches(LocalPlayer&, BlockPos const& cell, Block const& ghost, ItemStack const&,
     unsigned char face, Vec3 const& relative, float pitch, float yaw);
+bool guardRejects(LocalPlayer&,ItemStack const&,BlockPos const&,unsigned char,Vec3 const*);
 // True only when the exact adjacent projected cell owns this native use.
 bool shouldSuppressInteractivePlacementUse(Player& player, BlockPos const& support, unsigned face);
 

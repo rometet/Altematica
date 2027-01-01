@@ -1,5 +1,6 @@
 // One-shot, opt-in material grabbing for the native Bedrock container GUI.
 #include "structure/MaterialGrabber.h"
+#include "structure/MaterialTracker.h"
 #include "structure/MaterialGrabRules.h"
 #include "structure/ClientOnlyGrab.h"
 #include "structure/InvisibleContainerRenderContext.h"
@@ -57,6 +58,7 @@ struct GrabSession {
     bool armed{}, finished{}, closeIssued{}, firstTickLogged{};
     std::uint64_t openedAt{}, nextAction{}, closeAt{};
     std::optional<TransferReceipt> pending;
+    std::shared_ptr<MaterialHudSnapshot const> armedHud;
 };
 thread_local GrabSession session;
 // The player must explicitly opt in. Regular right-click always works normally.
@@ -108,7 +110,7 @@ void collectOne(ContainerScreenController& screen) {
     auto& ui=StructureUiState::getInstance();
     auto hud=ui.materialHudView();
     auto loaded=StructureSession::getInstance().loaded();
-    if (!loaded || !hud || !hud->ready || hud->requirements.empty()) {
+    if (!loaded || !hud || !session.armedHud || !currentGrabPlan(*session.armedHud,*hud) || hud->requirements.empty()) {
         session.finished=true; return;
     }
     bool complete=true;
@@ -199,7 +201,7 @@ LL_TYPE_INSTANCE_HOOK(MaterialGrabOpenHook,ll::memory::HookPriority::Low,
     // It remains completely unrendered during the short collection session.
     bool const armed=(early || grabChordPressed()) && hasPendingMaterialNeed();
     session=GrabSession{this,armed,false,false,false,GetTickCount64(),
-        GetTickCount64(),0,{}};
+        GetTickCount64(),0,{},armed?StructureUiState::getInstance().materialHudView():nullptr};
     LHolo::getInstance().getSelf().getLogger().info(
         "MATERIAL_GRAB_OPEN alt={} early={} armed={}",grabChordPressed(),early,armed);
     if(armed) {

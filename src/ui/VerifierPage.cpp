@@ -71,6 +71,22 @@ bool renderVerificationToolbar(MenuModel& model, MenuActions const& actions, UiM
         ImGui::EndDisabled(); return false;
     }
     ImGui::EndDisabled();
+    if (!snap.ignored.empty() && actions.restoreMistake) {
+        sameLineIfFits(buttonWidth(tr(TextKey::VerifierIgnored))+50.f*metrics.scale,metrics);
+        ImGui::BeginDisabled(busy);
+        if (ImGui::Button((std::string(tr(TextKey::VerifierIgnored))+" ("+std::to_string(snap.ignored.size())+")").c_str()))
+            ImGui::OpenPopup("##IgnoredCells");
+        if (ImGui::BeginPopup("##IgnoredCells")) {
+            ImGui::TextUnformatted(tr(TextKey::VerifierRestore));
+            for (auto const& cell:snap.ignored) {
+                char position[96]{};
+                std::snprintf(position,sizeof(position),"%lld, %lld, %lld",cell.x,cell.y,cell.z);
+                if (ImGui::Selectable(position)) actions.restoreMistake(snap.ignoreScope,cell);
+            }
+            ImGui::EndPopup();
+        }
+        ImGui::EndDisabled();
+    }
     constexpr std::array phaseKeys{TextKey::VerifierIdle, TextKey::VerifierWaiting, TextKey::VerifierRunning,
         TextKey::VerifierDone, TextKey::VerifierStopped};
     auto const phaseLabel = tr(phaseKeys[static_cast<std::size_t>(snap.phase)]);
@@ -276,6 +292,11 @@ void renderVerificationPage(MenuModel& model, MenuActions const& actions, UiMetr
                     char label[160]{}; std::snprintf(label, sizeof(label), "%lld, %lld, %lld  (%.1f)",
                         coordinate.world.x, coordinate.world.y, coordinate.world.z, std::sqrt(coordinate.distanceSquared));
                     ImGui::PushID(static_cast<int>(index));
+                    if (actions.ignoreMistake && !report->running) {
+                        if (ImGui::SmallButton(tr(TextKey::VerifierIgnore)))
+                            actions.ignoreMistake(report->stamp,index);
+                        ImGui::SameLine();
+                    }
                     if (ImGui::Selectable(label, snap.target && schematic::sameMismatch(*snap.target, coordinate),
                         !actions.selectMistake ? ImGuiSelectableFlags_Disabled : 0) && actions.selectMistake)
                         actions.selectMistake(report->stamp, index);

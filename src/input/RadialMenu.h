@@ -8,7 +8,7 @@ namespace lholo::input {
 // Persisted clockwise from north. Append new IDs to preserve existing profiles.
 enum class RadialAction : int {
     None, Visibility, Materials, Next, Easy, AllLayers, Verification, Previous,
-    Fast, Manual, Range, Placed, Files, Count
+    Fast, Manual, Range, Placed, Files, Off, AutoLayer, SeeThrough, MaterialHud, Load, CycleLayer, Guard, NextMistake, Count
 };
 using RadialLayout = std::array<int, 8>;
 inline constexpr RadialLayout defaultRadial{1,2,3,4,5,6,7,8};
