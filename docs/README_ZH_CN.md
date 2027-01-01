@@ -6,7 +6,7 @@
 
 在 Windows 版 Minecraft 基岩版中加载 Litematica 的 `.litematic` 或基岩版的 `.mcstructure` 文件。瞄准投影中的下一个方块，**简易放置（Easy Place）** 会从背包中选出对应材料，并辅助调整朝向。投影和辅助放置无需安装服务端模组。
 
-[**下载 Windows x64 英文版**](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip) · [日文版](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-jp.zip) · [v26.60.3 更新说明](https://github.com/rometet/Altematica/releases/tag/v26.60.3)
+[**下载 Windows x64 英文版**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-en.zip) · [日文版](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [v26.60.4 更新说明](https://github.com/rometet/Altematica/releases/tag/v26.60.4)
 
 Minecraft 基岩版 **1.26.60.05** · LeviLamina 客户端 **26.60.8**
 

@@ -6,9 +6,9 @@
 
 Windows 版 Minecraft Bedrock で、Java 版の `.litematic` と統合版の `.mcstructure` をワールドに重ねて表示できます。簡単設置を使うと、投影を狙うたびに必要な材料を手持ちから選び、向き合わせも補助します。サーバー側 Mod は不要です。
 
-[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-jp.zip) · [導入方法](../README.md#導入方法) · [更新と移行](../README.md#更新と移行)
+[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [導入方法](../README.md#導入方法) · [更新と移行](../README.md#更新と移行)
 
-v26.60.3 · Windows x64 · Minecraft Bedrock 1.26.60.05 · LeviLamina Client 26.60.8
+v26.60.4 · Windows x64 · Minecraft Bedrock 1.26.60.05 · LeviLamina Client 26.60.8
 
 ![洋館の左半分は木組みの外観、右半分は青い設計図](images/alderwick.png)
 

@@ -6,7 +6,7 @@
 
 Project a Litematica `.litematic` or Bedrock `.mcstructure` file into your world on Windows. Aim at the next block and **Easy Place** picks the matching material from your inventory and helps you orient it. Projection and placement assistance work without a server mod.
 
-[**Download for Windows x64**](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip) · [Japanese ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-jp.zip) · [v26.60.3 release notes](https://github.com/rometet/Altematica/releases/tag/v26.60.3)
+[**Download for Windows x64**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-en.zip) · [Japanese ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [v26.60.4 release notes](https://github.com/rometet/Altematica/releases/tag/v26.60.4)
 
 Minecraft Bedrock **1.26.60.05** · LeviLamina Client **26.60.8**
 

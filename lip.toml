@@ -1,11 +1,11 @@
 format = 4
 id = "github.com/rometet/Altematica"
-version = "26.60.3"
+version = "26.60.4"
 
 [info]
 name = "Altematica"
 logo = "https://raw.githubusercontent.com/rometet/Altematica/main/docs/images/icon.png"
-description = "Aim at the schematic. Easy Place selects the right block from your inventory and helps orient it. Switch to Fast Easy Place for walls and floors. No server mod required."
+description = "Project .litematic and .mcstructure builds in Minecraft Bedrock on Windows. Easy Place selects materials and helps orient blocks. Track progress and missing supplies without a server mod."
 tags = ["utility", "visual"]
 
 [[variants.""]]

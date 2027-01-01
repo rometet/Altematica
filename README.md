@@ -6,7 +6,7 @@
 
 **Altematica（アルテマティカ）** は、Windows 版 Minecraft Bedrock のワールドに、Java 版 Litematica の `.litematic` や統合版の `.mcstructure` を投影する建築支援 Mod です。
 
-[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-jp.zip) · [English ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip) · [v26.60.3 の変更点](https://github.com/rometet/Altematica/releases/tag/v26.60.3) · [導入方法](#導入方法)
+[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [English ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-en.zip) · [v26.60.4 の変更点](https://github.com/rometet/Altematica/releases/tag/v26.60.4) · [導入方法](#導入方法)
 
 **Windows x64** · Minecraft Bedrock **1.26.60.05** · LeviLamina Client **26.60.8**
 
