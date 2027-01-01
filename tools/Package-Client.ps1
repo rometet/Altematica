@@ -47,10 +47,17 @@ try {
         throw 'Stale mod packer output'
     }
     $hashes = [ordered]@{}
-    foreach ($locale in 'jp','en') {
+    foreach ($locale in 'jp','en','upgrade') {
+        $folder = 'Altematica'
         $client = "Altematica-client-windows-x64-$locale.zip"
-        if (!$package.Contains("/$client")) {throw "Missing lip asset $client"}
-        $language = if ($locale -eq 'jp') {'ja_JP'} else {'en_US'}
+        if ($locale -eq 'upgrade') {
+            # A different mod ID prevents LeviLauncher from replacing the old profile before startup.
+            $folder = 'AltematicaUpgrade'
+            $manifest.name = $folder
+            $files['manifest.json'] = 'build/upgrade-manifest.json'
+            $manifest | ConvertTo-Json -Depth 16 | Set-Content $files['manifest.json'] -Encoding utf8NoBOM
+        } elseif (!$package.Contains("/$client")) {throw "Missing lip asset $client"}
+        $language = if ($locale -ne 'en') {'ja_JP'} else {'en_US'}
         $defaults = Get-Content config.default.json -Raw -Encoding UTF8
         $defaults = $defaults.Replace('"language": "ja_JP"', ('"language": "' + $language + '"'))
         if (($defaults | ConvertFrom-Json).language -cne $language) {throw 'Invalid first-run language'}
@@ -61,7 +68,7 @@ try {
             $zip = [IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create)
             try {
                 foreach ($entry in $files.GetEnumerator()) {
-                    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Resolve-Path $entry.Value).Path,"Altematica/$($entry.Key)")
+                    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Resolve-Path $entry.Value).Path,"$folder/$($entry.Key)")
                 }
             } finally { $zip.Dispose() }
         } finally { $stream.Dispose() }

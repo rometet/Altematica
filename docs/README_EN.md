@@ -58,6 +58,12 @@ Saved key bindings take priority. You can manage multiple placements and export 
 
 ## Upgrading
 
+**Starting with v26.60.6**, close Minecraft and disable the old mod in the same LeviLauncher instance. Keep the old files. For Altematica v26.60.5 or older, import `Altematica-client-windows-x64-upgrade.zip` first. Overwriting the original mod before migration can erase its data. For LHolo, a regular JP or EN ZIP also works. Enable only the new mod and check your settings and schematics with `Insert`.
+
+The first launch copies settings, placements and schematics into the instance’s `AltematicaData/` folder. Altematica takes priority over LHolo. Future updates can use the regular ZIP and reuse this folder. Other instances are separate.
+
+### v26.60.5 and earlier
+
 Close Minecraft and back up your mod folder. Keep `config` and `schematics`. Existing language settings take priority.
 
 - **From LHolo** — Move `mods/LHolo` outside `mods`. Install Altematica and copy only `config` and `schematics` into `mods/Altematica/`.

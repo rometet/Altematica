@@ -74,7 +74,7 @@ bool activeBindingCurrent(detail::StructureSessionSnapshot const& structure,std:
 }
 
 bool contextValid() { auto const view=capture::getClientViewSnapshot();return gAvailable && view && view->worldEpoch==gWorldEpoch; }
-std::filesystem::path library() { return LHolo::getInstance().getSelf().getModDir() / "schematics"; }
+std::filesystem::path library() { return LHolo::getInstance().userDataDir() / "schematics"; }
 void retireReport() { gReport.reset();gSelection.clear(); }
 void invalidateVerification() { gVerification.invalidate();retireReport(); }
 ReportStamp stampFor(SavedPlacement const& p,std::uint64_t revision,std::uint64_t generation,
@@ -848,7 +848,7 @@ void tick(LocalPlayer& player) {
             bool const freshRequest=gProjection.synchronizeWorld(view->worldEpoch,dim);
             gRegionSelectionPlacement=0;gRegionSelectionName.clear();
             gPendingAdvance={};gSession.clear();gWorldKey=key;gWorldEpoch=view->worldEpoch;gDimension=dim;invalidateVerification();gActivePath.clear();gActiveId=0;
-            if(stable)gSession.bind(LHolo::getInstance().getSelf().getConfigDir()/"placements"/key/("dimension-"+std::to_string(dim)+".json"));
+            if(stable)gSession.bind(LHolo::getInstance().userDataDir() / "config"/"placements"/key/("dimension-"+std::to_string(dim)+".json"));
             else {
                 gSession.bindTransient();
                 if(auto cached=gTransientDimensions.find(dim))gSession.replace(std::move(*cached),gSession.snapshot().revision);

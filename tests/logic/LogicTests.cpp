@@ -76,6 +76,8 @@
 #include "projection/runtime/MeshDiagnosticGate.h"
 #include "projection/runtime/EpochFailure.h"
 #include "settings/SettingsStore.h"
+#include "settings/UserData.h"
+#include "structure/StructurePaths.h"
 #include "structure/AutoLayer.h"
 #include "structure/VerificationSelection.h"
 #include "place/ManualPlacementRules.h"
@@ -1607,6 +1609,73 @@ void testBundledDefaultConfig() {
         if (present) LHOLO_CHECK(generated[it.key()] == it.value());
     }
     std::filesystem::remove(destination, cleanupError);
+}
+
+void testUpdateMigration() {
+    namespace fs = std::filesystem;
+    using namespace lholo::settings;
+    auto root = fs::temp_directory_path() / ("Altematica-test-" + std::to_string(GetCurrentProcessId())
+                                           + "-" + std::to_string(GetTickCount64()));
+    if (!fs::create_directory(root)) throw std::runtime_error("Test folder already exists");
+    struct Cleanup {
+        fs::path path;
+        ~Cleanup() { std::error_code ignored; fs::remove_all(path, ignored); }
+    } cleanup{root};
+    auto write = [](fs::path const& file, std::string const& text) {
+        fs::create_directories(file.parent_path());
+        std::ofstream out(file);
+        out.exceptions(std::ios::failbit | std::ios::badbit);
+        out << text;
+    };
+    auto fails = [](fs::path const& mod) {
+        try { prepareUserData(mod); } catch (std::exception const&) { return true; }
+        return false;
+    };
+    auto mods = root / L"\u65e5\u672c\u8a9e instance" / "mods";
+    auto old = mods / "LHolo";
+    auto current = mods / "Altematica";
+    auto upgrade = mods / "AltematicaUpgrade";
+    auto dest = dataDirectory(current);
+    write(old / "manifest.json", "{}");
+    write(old / "config/config.json", "{invalid");
+    write(old / "config/placements/world/dimension-0.json", "{}");
+    write(old / "config/client_only_grab.enabled", "");
+    write(old / "LHolo.dll", "old");
+    write(old / "schematics/sub/a.litematic", "test");
+    LHOLO_CHECK(fails(current) && !fs::exists(dest));
+    fs::rename(old / "manifest.json", old / "manifest.json.close");
+    LHOLO_CHECK(fails(current) && !fs::exists(dest));
+    write(old / "config/config.json", R"({"language":"en_US","savedStructurePath":"mods/LHolo/schematics/sub/a.litematic","lastStructurePath":"D:/external/test.litematic"})");
+    LHOLO_CHECK(prepareUserData(current) == "LHolo");
+    LHOLO_CHECK(fs::exists(dest / "config/placements/world/dimension-0.json"));
+    LHOLO_CHECK(fs::exists(dest / "config/client_only_grab.enabled"));
+    LHOLO_CHECK(!fs::exists(dest / "LHolo.dll"));
+    LHOLO_CHECK(fs::exists(old / "schematics/sub/a.litematic"));
+    Settings settings;
+    LHOLO_CHECK(loadSettingsFile(dest / "config/config.json", settings));
+    LHOLO_CHECK(settings.language == "en_US" && settings.lastStructurePath == "D:/external/test.litematic");
+    LHOLO_CHECK(lholo::structure::detail::pathFromUtf8(settings.savedStructurePath) == dest / "schematics/sub/a.litematic");
+    write(dest / "config/config.json", R"({"language":"ja_JP"})");
+    fs::remove(dest / "schematics/sub/a.litematic");
+    LHOLO_CHECK(prepareUserData(current).empty());
+    LHOLO_CHECK(!fs::exists(dest / "schematics/sub/a.litematic"));
+    LHOLO_CHECK(loadSettingsFile(dest / "config/config.json", settings) && settings.language == "ja_JP");
+
+    fs::rename(dest, root / "first-profile");
+    write(current / "manifest.json.close", "{}");
+    write(current / "config/config.json", R"({"language":"ja_JP"})");
+    write(current / "schematics/test.mcstructure", "data");
+    LHOLO_CHECK(prepareUserData(upgrade) == "Altematica");
+    LHOLO_CHECK(fs::exists(dest / "schematics/test.mcstructure"));
+    LHOLO_CHECK(!fs::exists(dest / "schematics/sub/a.litematic"));
+    fs::rename(current, root / "removed-old-version");
+    LHOLO_CHECK(prepareUserData(current).empty() && fs::exists(dest / "schematics/test.mcstructure"));
+    auto fresh = root / "second/mods/Altematica";
+    fs::create_directories(fresh);
+    LHOLO_CHECK(fails(fresh.parent_path() / "AltematicaUpgrade"));
+    LHOLO_CHECK(prepareUserData(fresh).empty());
+    LHOLO_CHECK(!fs::exists(dataDirectory(fresh) / "config/config.json"));
+    LHOLO_CHECK(fs::is_empty(dataDirectory(fresh) / "schematics"));
 }
 
 void testSettingsStore() {
@@ -3856,6 +3925,7 @@ lholo::tests::runProjectionPickBlockChecks([](bool ok) { LHOLO_CHECK(ok); });
     testProgress();
     testSharedPlacementOrigin();
     testBundledDefaultConfig();
+    testUpdateMigration();
     testSettingsStore();
     testComparisonSettings();
     testSettingsCurrentKeyPriority();

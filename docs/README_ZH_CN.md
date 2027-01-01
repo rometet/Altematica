@@ -60,6 +60,12 @@ Minecraft 基岩版 **1.26.60.05** · LeviLamina 客户端 **26.60.8**
 
 ## 更新与迁移
 
+**从 v26.60.6 开始**，退出游戏，在同一 LeviLauncher 实例中禁用旧模组并保留旧文件。从 Altematica v26.60.5 或更早版本升级时，请先导入 `Altematica-client-windows-x64-upgrade.zip`。迁移前覆盖同名模组可能导致数据丢失。从 LHolo 迁移也可使用普通日文版或英文版 ZIP。仅启用新模组，进入世界后按 `Insert` 检查配置和原理图。
+
+首次启动时会将设置、已保存的放置和原理图复制到实例内的 `AltematicaData/`。若两个旧模组都有数据，优先使用 Altematica。后续可使用普通 ZIP 更新并继续使用此目录。不同实例之间不会自动迁移。
+
+### v26.60.5 及更早版本
+
 退出游戏并备份原目录。保留 `config` 和 `schematics`，已有的语言设置优先。
 
 - **从 LHolo 迁移** — 将 `mods/LHolo` 整个移到 `mods` 之外。安装 Altematica 后，仅将原来的 `config` 和 `schematics` 复制到 `mods/Altematica/`。

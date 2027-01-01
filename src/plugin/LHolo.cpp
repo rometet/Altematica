@@ -17,6 +17,7 @@
 #include "plugin/LHolo.h"
 
 #include "app/AppKernel.h"
+#include "settings/UserData.h"
 
 #include "ll/api/mod/NativeMod.h"
 #include "ll/api/mod/RegisterHelper.h"
@@ -33,6 +34,14 @@ LHolo::LHolo() : mSelf(*ll::mod::NativeMod::current()) {}
 ll::mod::NativeMod& LHolo::getSelf() const { return mSelf; }
 
 bool LHolo::load() {
+    try {
+        mUserData = settings::dataDirectory(mSelf.getModDir());
+        auto imported = settings::prepareUserData(mSelf.getModDir());
+        if (!imported.empty()) mSelf.getLogger().info("Imported user data from {} into AltematicaData", imported.string());
+    } catch (std::exception const& ex) {
+        mSelf.getLogger().error("Altematica data initialization failed. Original data preserved. {}", ex.what());
+        return false;
+    }
     return app::AppKernel::getInstance().load();
 }
 

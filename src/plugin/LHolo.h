@@ -16,6 +16,8 @@
 
 #pragma once
 
+#include <filesystem>
+
 namespace ll::mod {
 class NativeMod;
 }
@@ -31,6 +33,7 @@ public:
     LHolo& operator=(LHolo const&) = delete;
     LHolo& operator=(LHolo&&)      = delete;
 
+    std::filesystem::path const& userDataDir() const { return mUserData; }
     bool load();
     bool enable();
     bool disable();
@@ -42,6 +45,7 @@ private:
     LHolo();
 
     ll::mod::NativeMod& mSelf;
+    std::filesystem::path mUserData;
 };
 
 } // namespace lholo

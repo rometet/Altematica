@@ -133,7 +133,7 @@ auto& uiState() {
 }
 
 std::filesystem::path settingsPath() {
-    return LHolo::getInstance().getSelf().getConfigDir() / "config.json";
+    return LHolo::getInstance().userDataDir() / "config" / "config.json";
 }
 
 unsigned int currentHotkeyModifiers() {

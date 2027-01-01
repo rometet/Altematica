@@ -43,6 +43,19 @@ def verify():
         baseline = files
         print(name, language, digest)
 
+    upgrade = root / "Altematica-client-windows-x64-upgrade.zip"
+    digest = hashlib.sha256(upgrade.read_bytes()).hexdigest().upper()
+    assert digest == info["client_sha256"]["upgrade"]
+    with zipfile.ZipFile(upgrade) as archive:
+        assert all(k.startswith("AltematicaUpgrade/") for k in archive.namelist())
+        files = {k.replace("AltematicaUpgrade/", "Altematica/", 1): archive.read(k) for k in archive.namelist()}
+        assert len(files) == len(archive.namelist())
+    assert json.loads(files.pop("Altematica/config.default.json")) == {**defaults, "language": "ja_JP"}
+    manifest = json.loads(files.pop("Altematica/manifest.json"))
+    assert manifest == {**json.loads(baseline.pop("Altematica/manifest.json")), "name": "AltematicaUpgrade"}
+    assert files == baseline
+    print(upgrade.name, digest)
+
 
 if __name__ == "__main__":
     verify()
