@@ -1,22 +1,22 @@
 # LHolo
 
-> **v26.60.0-sync-v1-rc.11** は Minecraft Bedrock 1.26.60.05 / LeviLamina Client 26.60.8 / Windows x64 向けのクライアント版リリース候補です。[変更点・実機確認項目](RELEASE_CANDIDATE.md)
+Minecraft Bedrock Edition で設計図をワールドに重ね、置き間違いと不足材料を確認しながら建築できる Windows 向け Mod です。Bedrock の `.mcstructure` と Java 版 Litematica の `.litematic` に対応しています。
 
-**Minecraft Bedrock Edition 向けの設計図投影・建築支援 Mod**
+[**クライアント ZIP をダウンロード**](https://github.com/rometet/LHolo/releases/download/v26.60.0-sync-v1-rc.11/LHolo-client-windows-x64.zip) · [リリースノート](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11) · [導入方法](#導入方法) · [基本操作](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
 
-`.mcstructure` と `.litematic` をゲーム内に投影し、建築の進捗確認、ブロックの検証、材料の管理を支援します。Windows 版 Minecraft と **LeviLamina Client** で動作するクライアント Mod です。
+| 配布版 | Minecraft Bedrock | LeviLamina Client | OS |
+| --- | --- | --- | --- |
+| [v26.60.0-sync-v1-rc.11](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11)（プレリリース） | 1.26.60.05 | 26.60.8 | Windows x64 |
 
-[![Release](https://img.shields.io/github/v/release/rometet/LHolo?include_prereleases&label=Release&style=flat-square)](https://github.com/rometet/LHolo/releases)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.26.60.05-555?style=flat-square)
-![Platform](https://img.shields.io/badge/Windows-x64-555?style=flat-square)
-[![License](https://img.shields.io/github/license/rometet/LHolo?style=flat-square)](LICENSE)
-> **Integrated Sync (26.60 preview):** This draft branch adds optional server-shared schematics. Bedrock 26.60 client and server build verification is tracked in PR #37; install LHoloSyncServer only on a compatible BDS. See [Sync guide](docs/LHoloSync.md).
+別バージョンの Minecraft をお使いの場合は、[リリース一覧](https://github.com/rometet/LHolo/releases)で対応するビルドを確認してください。
 
+## rometet 版の特徴
 
-[**ダウンロード**](https://github.com/rometet/LHolo/releases) · [**導入方法**](#導入方法) · [**基本操作**](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
+[MarmieQi/LHolo](https://github.com/MarmieQi/LHolo) をベースに、rometet が独自に開発・配布しています。投影・検証・材料管理・設置支援はクライアントだけで使えます。サーバーへの追加導入が必要なのは、[LHoloSyncServer を使った設計図の共有](docs/LHoloSync.md)です。
 
-> [!IMPORTANT]
-> [Releases](https://github.com/rometet/LHolo/releases) で対象のタグと Minecraft バージョンを確認し、`LHolo-client-windows-x64.zip` を選択してください。以前の版ではファイル名にバージョンが含まれる場合があります。
+- **設置支援**　階段やドアなどの支持面を持ち替え前に確認し、保護したホットバー枠を避けて材料を選びます。
+- **材料取得**　不足材料を収納から取り出す際は、手持ちの既存スタックへの補充を優先します。
+- **8方向ラジアルメニュー**　「キー割当」で起動キーを設定し、長押しして方向を選び、離すと実行します。中央に戻すか `Esc` で取り消せます。
 
 ## 主な機能
 
@@ -43,15 +43,10 @@
 
 1. 対応する **Minecraft Bedrock（Windows）** と **LeviLamina Client** を用意します。
 2. [Releases](https://github.com/rometet/LHolo/releases) から、使用するバージョンに対応した **Windows x64 クライアント用 ZIP** をダウンロードします。
-3. Minecraft を終了し、既存の `mods/LHolo` があればバックアップします。ZIP 内の `LHolo` フォルダーを、対象の Minecraft インスタンスの `mods/` に配置します。
+3. Minecraft を終了し、既存の `mods/LHolo` があればバックアップします。更新時は既存の `config` と `schematics` を残してください。ZIP 内の `LHolo` フォルダーを、対象の Minecraft インスタンスの `mods/` に配置します。
 4. Minecraft を起動してワールドに入り、**`Insert`** で LHolo メニューを開きます。
 
-```text
-<使用する Minecraft インスタンス>/
-└── mods/
-    └── LHolo/
-        └── LHolo.dll
-```
+配置後に `mods/LHolo/LHolo.dll` があることを確認してください。
 
 > [!NOTE]
 > 設計図の投影はクライアント側の表示機能で、サーバーへの Mod 導入は不要です。ただし、実際のブロック設置やアイテム移動はワールド／サーバー側の制限を受けます。
@@ -71,9 +66,9 @@
 | 表示レイヤー切り替え | `Alt + ↑ / ↓` |
 | 視線方向へ投影を移動 | `Alt + マウスホイール`（修飾キーは変更可、既定 Alt） |
 
-キー割り当ては各機能ページの「割当」「初期化」「解除」から変更できます（「ホットキー」ページは一覧用）。保存済みの設定がある場合は、現在のゲーム内設定が優先されます。
+キー割り当ては各機能ページの「割当」「初期化」「解除」から変更できます。保存済みの設定がある場合は、現在のゲーム内設定が優先されます。
 
-**詳しい操作方法:** [日本語ガイド](docs/README_JA.md) · [Praxis / LHolo 操作ガイド](docs/OPERATION_GUIDE_JA.md)
+詳しい操作は以下のガイドを参照してください。 [日本語ガイド](docs/README_JA.md) · [Praxis / LHolo 操作ガイド](docs/OPERATION_GUIDE_JA.md)
 
 ## 実験的機能について
 
@@ -91,7 +86,7 @@
 ## 注意事項・互換性
 
 - **Vibrant Visuals（鮮やかなビジュアル）** は投影描画と競合する場合があるため、使用中は OFF を推奨します。
-- このフォークは日本語を初期言語とし、中央パネル形式の UI を採用しています。他の言語への切り替えも可能です。
+- rometet 版は日本語を初期言語とし、中央パネル形式の UI を採用しています。他の言語への切り替えも可能です。
 - プレリリースには動作未確認の組み合わせや既知の制約があります。重要なワールドやインベントリはバックアップしてから試してください。
 - 旧バージョンのスクリーンショットや技術検証の記録は、現行 UI・現行バージョンでの動作保証ではありません。
 
@@ -102,9 +97,6 @@
 - [ビルド・ソース情報](SOURCE_BUILD.md) / [開発者向けドキュメント](DEVELOPMENT.md)
 - [ライセンス](LICENSE) / [サードパーティの通知](THIRD_PARTY_NOTICES.md)
 
-## クレジット
+## 来歴とライセンス
 
-LHolo は [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo) をベースとするフォークです。元のプロジェクトと各依存ライブラリの貢献者に感謝します。ライセンスと第三者著作物の条件は、上記のライセンス関連ファイルをご確認ください。
-
-
-## 開発を引き継ぐ方へ（現行 development）
+原作は [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo) です。原作者とすべての貢献者に感謝します。rometet による変更内容と日付は[更新履歴](CHANGELOG.md)に記載しています。本プロジェクトは [GNU GPL v3](LICENSE) で配布しています。[第三者の著作物に関する表示](THIRD_PARTY_NOTICES.md)もご確認ください。

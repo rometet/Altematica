@@ -1,12 +1,10 @@
 # LHolo | English Guide
 
-> **26.60 development candidate (2026-12-10).** The source on this branch is an unreleased Windows x64 client candidate for Minecraft 1.26.60.05, using LeviLamina 26.60.8. See [candidate changes](../RELEASE_CANDIDATE.md). Historical release instructions below refer to previously published packages, not a new download.
+> [v26.60.0-sync-v1-rc.11](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11) is a prerelease for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [LHolo-client-windows-x64.zip](https://github.com/rometet/LHolo/releases/download/v26.60.0-sync-v1-rc.11/LHolo-client-windows-x64.zip). Keep your existing `config` and `schematics` folders when updating.
 
 [日本語 / Project Home](../README.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/LHolo/releases)
 
 **LHolo** is a client-side schematic projection and building-assistance mod for Minecraft Bedrock Edition on Windows, built on [LeviLamina Client](https://github.com/LiteLDev/LeviLamina). It supports Bedrock `.mcstructure` and Java Litematica `.litematic` files.
-
-> The rc.10 client candidate targets Minecraft Bedrock 1.26.60.05, LeviLamina Client 26.60.8 and Windows x64. Check the [release tag](https://github.com/rometet/LHolo/releases) before installing.
 
 ## Installation
 
@@ -44,7 +42,7 @@
 | Change visible layer | `Alt + ↑ / ↓` |
 | Move along view direction | `Alt + Mouse wheel` (modifier is rebindable, Alt by default) |
 
-Shortcuts can be changed in the menu. Existing saved settings take precedence over these defaults. The fork defaults to Japanese and has a centered menu; other interface languages are available.
+Shortcuts can be changed in the menu. Existing saved settings take precedence over these defaults. This edition defaults to Japanese and has a centered menu; other interface languages are available.
 
 ## Experimental: Silent Material Grab
 
@@ -56,6 +54,8 @@ Some storage types and servers have not been verified. Test with inexpensive ite
 
 - Disable **Vibrant Visuals** if it interferes with projected rendering.
 - The projection itself is client-only. Real block placement and item transfers are still controlled by the world/server.
-- Back up important worlds before using prereleases. Screenshots from older LHolo versions may not represent this fork's current UI.
+- Back up important worlds before using prereleases. Screenshots from older LHolo versions may not represent this edition's current UI.
 
 [Changelog](../CHANGELOG.md) · [Source/build information](../SOURCE_BUILD.md) · [License](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
+
+This edition is maintained by rometet and based on [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo). Only [shared schematics](LHoloSync.md) require LHoloSyncServer.

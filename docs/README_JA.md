@@ -1,10 +1,10 @@
 # LHolo | 日本語ガイド
 
-> **26.60 development candidate (2026-12-10).** The source on this branch is an unreleased Windows x64 client candidate for Minecraft 1.26.60.05, using LeviLamina 26.60.8. See [candidate changes](../RELEASE_CANDIDATE.md). Historical release instructions below refer to previously published packages, not a new download.
+> [v26.60.0-sync-v1-rc.11](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11) は Windows x64、Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 向けのプレリリースです。[導入方法](../README.md#導入方法)
 
 [トップページ](../README.md) · [English](README_EN.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/LHolo/releases)
 
-LHolo は、Minecraft Bedrock（Windows）で設計図を表示できる LeviLamina Client 用 Mod です。`.mcstructure` と `.litematic` に対応しています。現在の公開プレリリースの対象は **Minecraft 1.26.60.05 / LeviLamina Client 26.60系** です。
+LHolo は、Minecraft Bedrock（Windows）で設計図を表示できる LeviLamina Client 用 Mod です。`.mcstructure` と `.litematic` に対応しています。
 
 ## まず使ってみる
 
@@ -57,3 +57,5 @@ LHolo は、Minecraft Bedrock（Windows）で設計図を表示できる LeviLam
 - Minecraft 1.26.51 向けの旧ビルド（ja.x 系）は 26.60 では動作しません。対象の Minecraft バージョンに合うビルドを選んでください。
 
 より詳しい配置・検証・材料・HUD の使い方は [Praxis / LHolo 操作ガイド](OPERATION_GUIDE_JA.md) を参照してください。
+
+[MarmieQi による原作](https://github.com/MarmieQi/LHolo)を基に rometet が開発・配布しています。[共有機能](LHoloSync.md)は任意です。

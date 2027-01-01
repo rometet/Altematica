@@ -1,14 +1,12 @@
 # LHolo | 简体中文说明
 
-> **26.60 development candidate (2026-12-10).** The source on this branch is an unreleased Windows x64 client candidate for Minecraft 1.26.60.05, using LeviLamina 26.60.8. See [candidate changes](../RELEASE_CANDIDATE.md). Historical release instructions below refer to previously published packages, not a new download.
+> [v26.60.0-sync-v1-rc.11](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的预发布版。请下载 [LHolo-client-windows-x64.zip](https://github.com/rometet/LHolo/releases/download/v26.60.0-sync-v1-rc.11/LHolo-client-windows-x64.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
 
 [日本語 / 主页](../README.md) · [English](README_EN.md)
 
 **LHolo** 是用于 Minecraft Bedrock Edition（Windows）的客户端结构投影与辅助建造 Mod，基于 [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo)。
 
-支持读取 Bedrock `.mcstructure` 与 Java Litematica `.litematic` 文件。本分支默认使用**日语**和居中的 Praxis 风格菜单。
-
-> rc.10 客户端候选版适用于 Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 和 Windows x64。安装前请核对[发布标签](https://github.com/rometet/LHolo/releases)。
+支持读取 Bedrock `.mcstructure` 与 Java Litematica `.litematic` 文件。此版本默认使用**日语**和居中的 Praxis 风格菜单。
 
 ## 下载与安装
 
@@ -52,3 +50,5 @@
 - 旧版截图不一定与当前界面一致。
 
 [更新历史](../CHANGELOG.md) · [版本发布](https://github.com/rometet/LHolo/releases) · [许可证](../LICENSE)
+
+此版本由 rometet 独立维护。仅[共享投影](LHoloSync.md)需要安装 LHoloSyncServer。
