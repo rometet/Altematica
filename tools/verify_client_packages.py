@@ -33,8 +33,9 @@ def verify():
         assert settings == {**defaults, "language": language}
         manifest = json.loads(files["Altematica/manifest.json"])
         assert manifest["name"] == "Altematica" and manifest["version"] == version
-        assert manifest["entry"] == "LHolo.dll" and manifest["platform"] == "client"
-        dll = files["Altematica/LHolo.dll"]
+        assert manifest["entry"] == "Altematica.dll" and manifest["platform"] == "client"
+        assert [k for k in files if k.lower().endswith(".dll")] == ["Altematica/Altematica.dll"]
+        dll = files["Altematica/Altematica.dll"]
         assert dll[:2] == b"MZ" and hashlib.sha256(dll).hexdigest().upper() == info["dll_sha256"]
         assert files["Altematica/LICENSE"] and files["Altematica/THIRD_PARTY_NOTICES.md"]
         if baseline is not None:

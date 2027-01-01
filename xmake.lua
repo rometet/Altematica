@@ -149,6 +149,7 @@ local lholo_server_build = (get_config("target_type") or "client") == "server"
 if not lholo_server_build then
 
 target("LHolo")
+    set_basename("Altematica")
     if has_config("waterlogged_geometry_probe") then
         add_defines("LHOLO_WATERLOGGED_GEOMETRY_PROBE")
     end
@@ -160,8 +161,8 @@ target("LHolo")
     add_shflags("/OPT:REF", "/OPT:ICF", {force = true})
     add_rules("lholo.i18n.resources")
     add_rules("@levibuildscript/linkrule")
-    add_shflags("/PDBALTPATH:LHolo.pdb", {force = true})
-    add_rules("@levibuildscript/modpacker", {modName = "Altematica", modVersion = "26.60.0"})
+    add_shflags("/PDBALTPATH:Altematica.pdb", {force = true})
+    add_rules("@levibuildscript/modpacker", {modName = "Altematica", modVersion = "26.60.1"})
     add_shflags("/DELAYLOAD:bedrock_runtime.dll", {force = true})
     add_cxflags(
         "/utf-8",

@@ -1,8 +1,8 @@
 # Altematica | English Guide
 
-> [v26.60.0](https://github.com/rometet/Altematica/releases/tag/v26.60.0) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.0/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
+> [v26.60.1](https://github.com/rometet/Altematica/releases/tag/v26.60.1) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.1/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
 
-**Upgrading from LHolo** — Close Minecraft and move the old `mods/LHolo` folder outside `mods`. Install one ZIP, then copy only `config` and `schematics` into `mods/Altematica/`. The DLL keeps its old name for Praxis. The English and Japanese downloads differ only in first-run language. Existing settings take priority. Both `Altematica` and `LHolo` open the menu in chat.
+**Upgrading from LHolo** — Close Minecraft and move the old `mods/LHolo` folder outside `mods`. Install one ZIP, then copy only `config` and `schematics` into `mods/Altematica/`. When upgrading from v26.60.0, close the game, move `mods/Altematica/LHolo.dll` outside the mods folder, and install the new `Altematica.dll` and manifest together. Use [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) or later for integration. The English and Japanese downloads differ only in first-run language. Existing settings take priority. Both `Altematica` and `LHolo` open the menu in chat.
 
 [日本語 / Project Home](../README.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/Altematica/releases)
 
@@ -12,7 +12,7 @@
 
 1. Set up the matching Windows Minecraft and LeviLamina Client versions.
 2. Download the appropriate Windows x64 client ZIP from [Releases](https://github.com/rometet/Altematica/releases).
-3. Close Minecraft, back up any existing `mods/Altematica` folder, then extract the ZIP so that `mods/Altematica/LHolo.dll` exists inside the selected Minecraft instance.
+3. Close Minecraft, back up any existing `mods/Altematica` folder, then extract the ZIP so that `mods/Altematica/Altematica.dll` exists inside the selected Minecraft instance.
 4. Enter a world and press **`Insert`**, or type `Altematica` in chat, to open the menu.
 
 ## Features

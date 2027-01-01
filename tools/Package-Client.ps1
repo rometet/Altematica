@@ -7,7 +7,7 @@ try {
     $manifest = Get-Content bin/Altematica/manifest.json -Raw -Encoding UTF8 | ConvertFrom-Json
     $version = [regex]::Match($package, '(?m)^version = "([^"]+)"').Groups[1].Value
     if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $manifest.version -or
-        $manifest.platform -ne 'client' -or $manifest.entry -ne 'LHolo.dll' -or $manifest.name -ne 'Altematica') {
+        $manifest.platform -ne 'client' -or $manifest.entry -ne 'Altematica.dll' -or $manifest.name -ne 'Altematica') {
         throw 'Mismatched client version or manifest'
     }
     if ($Tag -and $Tag -cne "v$version") {throw 'Release tag does not match manifest'}
@@ -34,7 +34,7 @@ try {
     git archive --format=zip --prefix=Altematica/ --output="$out/$source" HEAD
     if ($LASTEXITCODE) {throw 'Source archive failed'}
     $files = [ordered]@{}
-    foreach ($name in 'LHolo.dll','manifest.json','LICENSE.imgui.txt','config.default.json') {
+    foreach ($name in 'Altematica.dll','manifest.json','LICENSE.imgui.txt','config.default.json') {
         $files[$name] = "bin/Altematica/$name"
     }
     foreach ($name in 'LICENSE','THIRD_PARTY_NOTICES.md','README.md','CHANGELOG.md') {
@@ -43,7 +43,7 @@ try {
     foreach ($name in (git ls-files licenses)) { $files[$name] = $name }
     if (!$files.Contains('licenses/LeviLamina/COPYING')) {throw 'Missing license inventory'}
     if ((Get-FileHash $files['config.default.json']).Hash -ne (Get-FileHash config.default.json).Hash -or
-        (Get-FileHash $files['LHolo.dll']).Hash -ne (Get-FileHash build/windows/x64/release/LHolo.dll).Hash) {
+        (Get-FileHash $files['Altematica.dll']).Hash -ne (Get-FileHash build/windows/x64/release/Altematica.dll).Hash) {
         throw 'Stale mod packer output'
     }
     $hashes = [ordered]@{}
@@ -71,7 +71,7 @@ try {
         version=$version; source_commit=$sha; compiler=$compiler; minecraft='1.26.60.05'
         levilamina='26.60.8'; bedrockdata='v26.60.5-client.16'; target='windows-x64-release-client'
         native_placement_qa=$false; waterlogged_geometry_probe=$false
-        dll_sha256=(Get-FileHash $files['LHolo.dll']).Hash
+        dll_sha256=(Get-FileHash $files['Altematica.dll']).Hash
         client_sha256=$hashes
         source_sha256=(Get-FileHash "$out/$source").Hash
         dependencies_sha256=(Get-FileHash "$out/$deps").Hash

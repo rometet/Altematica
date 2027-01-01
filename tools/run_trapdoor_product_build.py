@@ -23,6 +23,6 @@ record={'observed_utc':datetime.now(timezone.utc).isoformat(),'revision':git('re
 assert record['inputs_unchanged_during_build']
 if not r.returncode:
  build=repo/'build/placement-candidate/windows/x64/release'
- record['outputs']={name:{'sha256':sha(build/name),'bytes':(build/name).stat().st_size} for name in ('LHolo.dll','LHolo.pdb')}
+ record['outputs']={name:{'sha256':sha(build/name),'bytes':(build/name).stat().st_size} for name in ('Altematica.dll','Altematica.pdb')}
 (out/'product-final.json').write_text(json.dumps(record,indent=2),encoding='utf-8')
 print(json.dumps({k:v for k,v in record.items() if k!='input_sha256'},indent=2));raise SystemExit(r.returncode)

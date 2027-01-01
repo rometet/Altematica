@@ -1,8 +1,8 @@
 # Altematica | 简体中文说明
 
-> [v26.60.0](https://github.com/rometet/Altematica/releases/tag/v26.60.0) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的正式版。请下载 [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.0/Altematica-client-windows-x64-en.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
+> [v26.60.1](https://github.com/rometet/Altematica/releases/tag/v26.60.1) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的正式版。请下载 [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.1/Altematica-client-windows-x64-en.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
 
-从 LHolo 迁移时，请退出游戏，将旧的 `mods/LHolo` 移到 `mods` 以外。只安装一个版本，将旧的 `config` 和 `schematics` 复制到 `mods/Altematica/`。为兼容 Praxis，DLL 仍名为 `LHolo.dll`。两个压缩包仅首次启动语言不同，已保存的语言设置优先。
+从 LHolo 迁移时，请退出游戏，将旧的 `mods/LHolo` 移到 `mods` 以外。只安装一个版本，将旧的 `config` 和 `schematics` 复制到 `mods/Altematica/`。从 v26.60.0 更新时，请退出游戏，将 `mods/Altematica/LHolo.dll` 移到 mods 目录以外，同时安装新版本的 `Altematica.dll` 和 manifest.json。联动需要 [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 或更高版本。两个压缩包仅首次启动语言不同，已保存的语言设置优先。
 
 [日本語 / 主页](../README.md) · [English](README_EN.md)
 

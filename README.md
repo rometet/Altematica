@@ -2,15 +2,17 @@
 
 Minecraft Bedrock Edition で設計図をワールドに重ね、置き間違いと不足材料を確認しながら建築できる Windows 向け Mod です。Bedrock の `.mcstructure` と Java 版 Litematica の `.litematic` に対応しています。
 
-[**日本語版 ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.0/Altematica-client-windows-x64-jp.zip) · [**English ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.0/Altematica-client-windows-x64-en.zip) · [リリースノート](https://github.com/rometet/Altematica/releases/tag/v26.60.0) · [導入方法](#導入方法) · [基本操作](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
+[**日本語版 ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.1/Altematica-client-windows-x64-jp.zip) · [**English ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.1/Altematica-client-windows-x64-en.zip) · [リリースノート](https://github.com/rometet/Altematica/releases/tag/v26.60.1) · [導入方法](#導入方法) · [基本操作](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
 
-**旧 LHolo から移行する場合**　Minecraft を終了し、旧 `mods/LHolo` を丸ごと `mods` の外へ退避してください。新しい ZIP を 1 つだけ展開し、旧フォルダーから `config` と `schematics` を `mods/Altematica/` へコピーします。旧 DLL や manifest はコピーしないでください。Praxis 連携のため DLL 名は `LHolo.dll` のままです。
+**旧 LHolo から移行する場合**　Minecraft を終了し、旧 `mods/LHolo` を丸ごと `mods` の外へ退避してください。新しい ZIP を 1 つだけ展開し、旧フォルダーから `config` と `schematics` を `mods/Altematica/` へコピーします。旧 DLL や manifest はコピーしないでください。
+
+v26.60.0 から更新する場合は、ゲームを終了して `mods/Altematica/LHolo.dll` を退避し、新版の `Altematica.dll` と `manifest.json` を一緒に導入してください。Praxis 連携には [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 以降が必要です。
 
 両版の違いは初回の表示言語だけです。既存の言語設定は維持されます。ゲーム内で変更できます。チャット入力は `Altematica` と旧名 `LHolo` の両方に対応します。
 
 | 配布版 | Minecraft Bedrock | LeviLamina Client | OS |
 | --- | --- | --- | --- |
-| [v26.60.0](https://github.com/rometet/Altematica/releases/tag/v26.60.0) | 1.26.60.05 | 26.60.8 | Windows x64 |
+| [v26.60.1](https://github.com/rometet/Altematica/releases/tag/v26.60.1) | 1.26.60.05 | 26.60.8 | Windows x64 |
 
 別バージョンの Minecraft をお使いの場合は、[リリース一覧](https://github.com/rometet/Altematica/releases)で対応するビルドを確認してください。
 
@@ -50,7 +52,7 @@ Minecraft Bedrock Edition で設計図をワールドに重ね、置き間違い
 3. Minecraft を終了し、既存の `mods/Altematica` があればバックアップします。更新時は既存の `config` と `schematics` を残してください。ZIP 内の `Altematica` フォルダーを、対象の Minecraft インスタンスの `mods/` に配置します。
 4. Minecraft を起動してワールドに入り、**`Insert`** で Altematica メニューを開きます。
 
-配置後に `mods/Altematica/LHolo.dll` があることを確認してください。
+配置後に `mods/Altematica/Altematica.dll` があることを確認してください。
 
 > [!NOTE]
 > 設計図の投影はクライアント側の表示機能で、サーバーへの Mod 導入は不要です。ただし、実際のブロック設置やアイテム移動はワールド／サーバー側の制限を受けます。

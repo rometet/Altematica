@@ -1,6 +1,8 @@
 # Altematica | 日本語ガイド
 
-> [v26.60.0](https://github.com/rometet/Altematica/releases/tag/v26.60.0) は Windows x64、Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 向けのリリースです。[導入方法](../README.md#導入方法)
+v26.60.0 から更新する場合は、ゲームを終了して `mods/Altematica/LHolo.dll` を退避し、新版の `Altematica.dll` と `manifest.json` を一緒に導入してください。Praxis 連携には [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 以降が必要です。
+
+> [v26.60.1](https://github.com/rometet/Altematica/releases/tag/v26.60.1) は Windows x64、Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 向けのリリースです。[導入方法](../README.md#導入方法)
 
 [トップページ](../README.md) · [English](README_EN.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/Altematica/releases)
 

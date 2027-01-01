@@ -1,5 +1,9 @@
 # Changelog
 
+## Altematica v26.60.1 (2027-01-01)
+
+- The client now ships as Altematica.dll. Existing lholo_* exports and saved files remain compatible. Update Praxis to v0.1.7-rc.5 for integration.
+
 ## Altematica v26.60.0 (2027-01-01)
 
 - rometet renamed this Windows client derived from MarmieQi/LHolo. Open the menu with Insert, Altematica or the legacy LHolo chat shortcut.
