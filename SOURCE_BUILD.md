@@ -1,19 +1,21 @@
-# Altematica v26.60.3 client build
+# Altematica v26.60.4 client build
+
+The published v26.60.4 documentation refresh reuses the verified v26.60.3 DLL unchanged. The source code is identical. The manifest, guides, images and package metadata have been updated.
 
 Use Windows x64, Visual Studio 2022 C++ tools, LLVM 22.1.8 on PATH, xmake 3.1.x, Python 3.11+, GitHub CLI and PowerShell 7. From a clean checkout run
 
 ```powershell
 xmake f -a x64 -m release -p windows --target_type=client --native_placement_qa=n --waterlogged_geometry_probe=n -y
 xmake -y LHolo
-./tools/Package-Client.ps1 -Tag v26.60.3
+./tools/Package-Client.ps1 -Tag v26.60.4
 python tools/verify_client_packages.py
 ```
 
-The LHolo build target produces Altematica.dll and preserves the lholo_* exports. The generated installation directory is bin/Altematica. The packager verifies the third-party source archive from the historical rc.6 release and writes both language ZIPs to dist/v26.60.3.
+The LHolo build target produces Altematica.dll and preserves the lholo_* exports. The generated installation directory is bin/Altematica. The packager verifies the third-party source archive from the historical rc.6 release and writes both language ZIPs to dist/v26.60.4.
 
 ## Historical build notes
 
-# LHolo v26.60.3-sync-v1-rc.11 client source candidate
+# LHolo v26.60.4-sync-v1-rc.11 client source candidate
 
 See [RELEASE_CANDIDATE.md](RELEASE_CANDIDATE.md) for the current build target and publication gates. The following instructions describe previous releases only.
 

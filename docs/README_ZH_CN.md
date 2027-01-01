@@ -1,66 +1,70 @@
-# Altematica | 简体中文说明
+![Altematica](images/logo.png)
 
-## 从木板到楼梯，交给简易放置自动切换材料
+[日本語](README_JA.md) · [English](README_EN.md) · [GitHub](https://github.com/rometet/Altematica)
 
-瞄准投影中的目标方块，Easy Place 会从背包中选择材料并辅助调整朝向。工具和食物所在的快捷栏槽位可以锁定。建造辅助无需服务端模组，仅共享投影需要 LHoloSyncServer。
+# 在基岩版里照着 Java 版投影搭建
 
-### 大面积铺设地板或墙面时，可手动切换至高速放置
+在 Windows 版 Minecraft 基岩版中加载 Litematica 的 `.litematic` 或基岩版的 `.mcstructure` 文件。瞄准投影中的下一个方块，**简易放置（Easy Place）** 会从背包中选出对应材料，并辅助调整朝向。投影和辅助放置无需安装服务端模组。
 
-条件允许时，同一槽位每 tick 最多发送 4 次放置请求，实际成功数量取决于服务器等因素。
+[**下载 Windows x64 英文版**](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-en.zip) · [日文版](https://github.com/rometet/Altematica/releases/download/v26.60.4/Altematica-client-windows-x64-jp.zip) · [v26.60.4 更新说明](https://github.com/rometet/Altematica/releases/tag/v26.60.4)
 
-![Fast Easy Place · illustration](images/fast-easy-place.gif)
+Minecraft 基岩版 **1.26.60.05** · LeviLamina 客户端 **26.60.8**
 
-> [v26.60.3](https://github.com/rometet/Altematica/releases/tag/v26.60.3) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的正式版。请下载 [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
+![庄园左半边为木结构建筑，右半边为蓝色投影](images/alderwick.png)
 
-从 LHolo 迁移时，请退出游戏，将旧的 `mods/LHolo` 移到 `mods` 以外。只安装一个版本，将旧的 `config` 和 `schematics` 复制到 `mods/Altematica/`。从 v26.60.0 更新时，请退出游戏，将 `mods/Altematica/LHolo.dll` 移到 mods 目录以外，同时安装新版本的 `Altematica.dll` 和 manifest.json。联动需要 [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 或更高版本。两个压缩包仅首次启动语言不同，已保存的语言设置优先。
+*左半边已经建好，右半边的蓝色投影标出了剩余方块的位置。*
 
-[日本語 / 主页](../README.md) · [English](README_EN.md)
+## 搭屋顶、铺地板、补空缺
 
-**Altematica** 是用于 Minecraft Bedrock Edition（Windows）的客户端结构投影与辅助建造 Mod，基于 [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo)。
+| 场景 | 模式 | 用法 |
+| --- | --- | --- |
+| 屋顶交替使用木板、楼梯和台阶 | **简易放置** | 瞄准后逐个放置。锁定工具和食物所在的快捷栏槽位，避免自动替换。 |
+| 用同一种材料砌墙或铺地 | **高速放置** | 手动切换。条件允许时，每游戏刻最多从同一槽位发送 4 次放置请求。 |
+| 补上附近漏放的方块 | **范围放置** | 根据投影补齐范围内缺少的方块。 |
 
-支持读取 Bedrock `.mcstructure` 与 Java Litematica `.litematic` 文件。此版本默认使用**日语**和居中的 Praxis 风格菜单。
+辅助放置属于实验性功能。实际成功放置的数量受世界或服务器限制，请遵守服务器规则。
 
-## 下载与安装
+## 边建造，边查看进度和缺少的材料
 
-1. 安装与游戏版本匹配的 [LeviLamina Client](https://github.com/LiteLDev/LeviLamina)。
-2. 从 [Releases](https://github.com/rometet/Altematica/releases) 下载对应版本的 Windows x64 客户端 ZIP。
-3. 关闭游戏，将压缩包里的 `Altematica` 文件夹放入当前游戏实例的 `mods/` 文件夹；更新之前先备份原有文件。
-4. 进入世界，按 **`Insert`** 或在聊天栏输入 `Altematica` 打开菜单。
+![日文界面左下角显示建造进度，右侧列出各类材料的缺口](images/alderwick-hud.png)
 
-## 主要功能
+这座庄园已完成 **52%**，还缺 **14 种材料，共 4,971 个方块**。右侧清单显示，光是云杉木板就需要 1,063 个，也就是 16 组零 39 个。截图使用日文界面。
 
-- **结构投影：** 加载 `.mcstructure` 和 `.litematic` 文件。
-- **变换与图层：** 移动、旋转、镜像、分层显示及管理多个投影。
-- **方块纠错：** 蓝色＝未放置，红色＝方块类型错误，黄色＝方向／状态错误，紫红色＝多余方块。
-- **材料与 HUD：** 显示缺少的材料、建造进度、各类错误和相关信息。
-- **建造辅助（实验性）：** 手动放置、Easy Place、范围放置等。
-- **结构导出：** 将指定区域导出为 `.mcstructure`。
+## 安装并放置第一个方块
 
-### 常用快捷键
+1. 确认 Minecraft 和 [LeviLamina 客户端](https://github.com/LiteLDev/LeviLamina) 的版本与上方一致。其他版本请查看[发布列表](https://github.com/rometet/Altematica/releases)。升级前请先阅读下方的迁移说明。
+2. 退出游戏，选择一个 ZIP 解压至当前实例的 `mods/` 目录，确认存在 `mods/Altematica/Altematica.dll`。两个安装包仅首次启动的界面语言不同，可在菜单中更改。
+3. 进入世界，按 **`Insert`** 或在聊天栏输入 `Altematica` 或 `LHolo`。在「文件」中加载投影文件。
+4. 在「配置」中选择投影，用「变形」调整位置、旋转或镜像，再查看「材料」中的缺口。
+5. 阅读实验性功能提示，选择简易放置，锁定需要保留的槽位，瞄准投影并按下放置键。
 
-| 功能 | 默认按键 |
+## 检查建造成果
+
+打开验证界面查看差异。🔵 蓝色表示缺少方块，🔴 红色表示类型错误，🟡 黄色表示朝向或状态错误，🟣 紫色表示多余方块。
+
+可调整透明度或只显示一层，也可管理多个投影，将选区导出为 `.mcstructure`。若投影显示异常，请尝试关闭 **Vibrant Visuals**。
+
+| 操作 | 默认快捷键 |
 | --- | --- |
-| 打开／关闭菜单 | `Insert` |
-| 水平移动投影 | `Ctrl + 方向键` |
-| 上下移动投影 | `Shift + ↑ / ↓` |
-| 切换图层 | `Alt + ↑ / ↓` |
-| 沿视线方向移动 | `Alt + 鼠标滚轮`（修饰键可改，默认 Alt） |
+| 水平移动 | `Ctrl + 方向键` |
+| 上下移动 | `Shift + ↑ / ↓` |
+| 切换显示层 | `Alt + ↑ / ↓` |
+| 沿视线方向移动 | `Alt + 鼠标滚轮` |
 
-进入世界后，在 **「ファイル」（文件）** 页面选择结构文件；在 **「配置」「変形」** 页面调整位置，在 **「検証」「材料」** 页面查看纠错和材料信息。也可以在菜单里切换界面语言和修改快捷键。
+已保存的按键设置优先。
 
-## 实验性：无界面材料获取
+## 补充材料与联机
 
-从 ja.12 开始，可以在 **「実験的機能」（实验性功能）** 中开启 Silent Material Grab（默认关闭）。当投影有缺少的材料时，对包含这些材料的箱子按住 **`Alt` 并右键**，即可尝试获取所需物品。无需服务器附加组件，也无需手动创建标记文件。关闭此选项即可恢复普通箱子操作。
+- **无界面材料获取** 默认关闭。在实验性功能中开启后，按住 `Alt` 并右键点击箱子，尝试取出缺少的材料，优先补满已有物品堆。建议先用普通物品测试，关闭后即可恢复正常开箱操作。
+- 只有[共享投影和位置](LHoloSync.md)需要安装 LHoloSyncServer。可搭配 [Praxis v0.1.7-rc.5 或更高版本](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 调整 HUD 和快捷键。
 
-此功能尚未在所有服务器及箱子类型上验证，请先用不重要的物品测试。实验性建造辅助也可能受到服务器规则限制。
+## 更新与迁移
 
-## 注意事项
+退出游戏并备份原目录。保留 `config` 和 `schematics`，已有的语言设置优先。
 
-- 建议关闭 **Vibrant Visuals（灵动视效）**，以减少投影渲染兼容性问题。
-- 投影本身只在客户端显示；实际方块放置和物品移动仍受服务器控制。
-- 当前预览版可能存在已知限制，请备份重要世界和物品。
-- 旧版截图不一定与当前界面一致。
+- **从 LHolo 迁移** — 将 `mods/LHolo` 整个移到 `mods` 之外。安装 Altematica 后，仅将原来的 `config` 和 `schematics` 复制到 `mods/Altematica/`。
+- **从 v26.60.0 升级** — 将 `mods/Altematica/LHolo.dll` 移到 `mods` 之外，同时安装新版 `Altematica.dll` 和 `manifest.json`。
 
-[更新历史](../CHANGELOG.md) · [版本发布](https://github.com/rometet/Altematica/releases) · [许可证](../LICENSE)
+本项目基于 [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo)，由 rometet 维护。
 
-此版本由 rometet 独立维护。仅[共享投影](LHoloSync.md)需要安装 LHoloSyncServer。
+[更新记录](../CHANGELOG.md) · [源码构建](../SOURCE_BUILD.md) · [GPL v3](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.md)

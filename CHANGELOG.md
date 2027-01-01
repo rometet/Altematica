@@ -1,5 +1,9 @@
 # Changelog
 
+## Altematica v26.60.4 (2027-01-02)
+
+- Added the Frame icon, Alderwick in-game screenshots and updated guides in Japanese, English and Simplified Chinese. The client DLL is unchanged from v26.60.3.
+
 ## Altematica v26.60.3 (2027-01-02)
 
 - Updated the catalog and guides to explain Easy Place, automatic material selection and optional Fast Easy Place. No gameplay changes from v26.60.2.
