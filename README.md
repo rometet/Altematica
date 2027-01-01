@@ -1,28 +1,39 @@
 # Altematica（アルテマティカ）
 
-**設計図に沿って連続設置。道具や食料のホットバー枠はそのまま。**
+## 木材から階段へ。持ち替えは簡単設置におまかせ。
 
-Minecraft Bedrock で、Java 版 Litematica のように設計図を重ねて建築できる Windows 向け Mod です。手持ちの材料を自動で選び、保護した枠を避けて持ち替えます。**投影・検証・設置支援はサーバー側 Mod 不要**です。
+屋根を組むとき、板材を置いた次は階段、その次はハーフブロック。Altematica の簡単設置なら、設計図の置きたい場所を狙うと、必要なブロックを手持ちから自動で選び、向き合わせも補助します。
 
-[**日本語版 ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.2/Altematica-client-windows-x64-jp.zip) · [**English ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.2/Altematica-client-windows-x64-en.zip) · [リリースノート](https://github.com/rometet/Altematica/releases/tag/v26.60.2) · [導入方法](#導入方法) · [基本操作](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
+階段やドアは、持ち替える前に支えになる面を確認。ツルハシや食料の枠は保護しておけば、材料の自動交換に使われません。
+
+Minecraft Bedrock（Windows）向け。**設置支援はサーバー側 Mod 不要**です。
+
+[**日本語版 ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-jp.zip) · [**English ZIP**](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip) · [リリースノート](https://github.com/rometet/Altematica/releases/tag/v26.60.3) · [導入方法](#導入方法) · [基本操作](#基本操作) · [English](docs/README_EN.md) · [简体中文](docs/README_ZH_CN.md)
 
 Windows x64 · Minecraft Bedrock 1.26.60.05 · LeviLamina Client 26.60.8
+
+## 細かな組み立てから、広い床の施工まで
+
+| 設置モード | こんな場面で |
+| --- | --- |
+| **簡単設置** | 普段の建築に。材料や向きが変わる屋根や階段を、設計図に沿って一つずつ設置。 |
+| **高速設置** | 同じ材料の壁や床に。条件が合えば、同じホットバー枠から1 tickに最大4回の設置要求を送信。 |
+| **範囲設置** | 周囲の置き残しに。範囲内で設計図に足りないブロックを補います。 |
+
+まずは簡単設置から。まとまった面を作るときだけ、高速設置に手動で切り替えられます。
+
+設置支援は実験機能です。送信上限と実際に置ける数は異なります。サーバーのルールに従って使用してください。
+
+### 高速設置の動作例
 
 ![高速 Easy Place で同じ材料を使って連続設置する仕組み](docs/images/fast-easy-place.gif)
 
 *動作をゆっくり示した模式図です。実際の設置速度はブロックの種類や通信状況によって変わります。*
 
-## サバイバル建築での使い分け
+### 材料の補充とレイヤー操作
 
-| こんなとき | 使う機能 |
-| --- | --- |
-| 壁や床に同じ材料を連続で置きたい | **高速 Easy Place** を有効にすると、同じホットバー枠から条件に応じて [1 tick に最大4回](src/place/PlacementState.cpp) の設置要求を送れます。通常モードは1回です。 |
-| ツールや食料の位置を変えたくない | **ホットバー保護**で、材料の自動交換に使わない枠を指定できます。階段やドアなどは持ち替え前に支持面も確認します。 |
-| 足元や周囲に置き残しがある | **範囲設置**で近くの未設置ブロックを補えます。 |
-| 手持ちの材料が少なくなった | **材料取得**で収納から取り出す際、既存のスタックを優先して補充します。 |
-| 建築中に表示レイヤーを切り替えたい | **8方向ラジアルメニュー**でキーを長押しし、方向を選んで離します。 |
-
-設置支援は実験機能です。4回は送信上限で、設置成功数はワールドやサーバーの判定に左右されます。
+- **材料取得**では、収納から取り出す際に既存のスタックを優先して補充します。
+- **8方向ラジアルメニュー**では、キーを長押しして方向を選び、離すと表示レイヤーの切り替えなどを実行できます。
 
 ## LHolo と Altematica の選び方
 
@@ -58,7 +69,7 @@ Windows x64 · Minecraft Bedrock 1.26.60.05 · LeviLamina Client 26.60.8
 
 ## 開発版の追加機能
 
-以下は main の変更で、配布版 v26.60.2 には含まれていません。[実機確認項目](docs/CLIENT_CHECKS_JA.md)
+以下は main の変更で、配布版 v26.60.3 には含まれていません。[実機確認項目](docs/CLIENT_CHECKS_JA.md)
 
 設置補助を長押しで一時停止したり、ラジアルメニューで手動の誤設置を防いだりできます。サバイバルでは投影ブロックを中央クリックすると、所持している材料から選択します。
 
@@ -92,7 +103,7 @@ v26.60.0 から更新する場合は、ゲームを終了して `mods/Altematica
 
 | 配布版 | Minecraft Bedrock | LeviLamina Client | OS |
 | --- | --- | --- | --- |
-| [v26.60.2](https://github.com/rometet/Altematica/releases/tag/v26.60.2) | 1.26.60.05 | 26.60.8 | Windows x64 |
+| [v26.60.3](https://github.com/rometet/Altematica/releases/tag/v26.60.3) | 1.26.60.05 | 26.60.8 | Windows x64 |
 
 別バージョンの Minecraft をお使いの場合は、[リリース一覧](https://github.com/rometet/Altematica/releases)で対応するビルドを確認してください。
 
