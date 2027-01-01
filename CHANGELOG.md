@@ -1,5 +1,10 @@
 # Changelog
 
+## Altematica v26.60.6 (2027-01-02)
+
+- Import settings, saved placements and schematics from a disabled LHolo or Altematica installation on first launch. Use the separate AltematicaUpgrade ZIP for Altematica v26.60.5 and earlier.
+- Store user data in the instance’s AltematicaData folder so LeviLauncher can replace the mod without replacing the profile. Keep the original files intact and retry incomplete imports at the next launch.
+
 ## Altematica v26.60.5 (2027-01-02)
 
 - Group menus by schematic, building and settings. Find Projection & layers beside Placements and open the materials HUD directly from Materials.

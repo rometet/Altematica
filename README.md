@@ -6,7 +6,9 @@
 
 **Altematica（アルテマティカ）** は、Windows 版 Minecraft Bedrock のワールドに、Java 版 Litematica の `.litematic` や統合版の `.mcstructure` を投影する建築支援 Mod です。
 
-[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-jp.zip) · [English ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.5/Altematica-client-windows-x64-en.zip) · [v26.60.5 の変更点](https://github.com/rometet/Altematica/releases/tag/v26.60.5) · [導入方法](#導入方法)
+**旧 Altematica（v26.60.5 以前）をお使いの方へ**　通常版で上書きする前に、[移行版 ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.6/Altematica-client-windows-x64-upgrade.zip) を使ってください。[移行手順](#更新と移行)
+
+[**日本語版をダウンロード**](https://github.com/rometet/Altematica/releases/download/v26.60.6/Altematica-client-windows-x64-jp.zip) · [English ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.6/Altematica-client-windows-x64-en.zip) · [v26.60.6 の変更点](https://github.com/rometet/Altematica/releases/tag/v26.60.6) · [導入方法](#導入方法)
 
 **Windows x64** · Minecraft Bedrock **1.26.60.05** · LeviLamina Client **26.60.8**
 
@@ -74,24 +76,25 @@
 
 ## 更新と移行
 
-### v26.60.6 以降の自動引き継ぎ（Windows 版 LeviLauncher）
+### 初回の引き継ぎ（Windows 版 LeviLauncher）
 
-**旧版は削除せず、同じゲームインスタンスで無効化してください。** 移行が済む前に同名の ZIP で上書きすると、旧データが消えることがあります。
+**移行前に旧版を削除したり、同名の ZIP で上書きしたりすると、設定や設計図が消えることがあります。** ファイルを手動で移動する必要はありません。
 
-1. Minecraft を終了し、LeviLauncher の MOD 一覧で旧 LHolo または Altematica をオフにします。
-2. 旧 Altematica（v26.60.5 以前）からは **`Altematica-client-windows-x64-upgrade.zip`** をインポートします。旧 LHolo からは通常版の日本語 ZIP または英語 ZIP でも移行できます。追加した MOD だけをオンにします。
-3. ワールドに入り、`Insert` で設定と設計図を確認します。移行版は `AltematicaUpgrade` と表示され、そのまま遊べます。
+| 今使っている MOD | インポートする ZIP |
+| --- | --- |
+| Altematica v26.60.5 以前 | [移行版 ZIP](https://github.com/rometet/Altematica/releases/download/v26.60.6/Altematica-client-windows-x64-upgrade.zip) |
+| LHolo のみ | [通常版・日本語](https://github.com/rometet/Altematica/releases/download/v26.60.6/Altematica-client-windows-x64-jp.zip) または [通常版・英語](https://github.com/rometet/Altematica/releases/download/v26.60.6/Altematica-client-windows-x64-en.zip) |
 
-初回に設定、保存済みの配置、設計図をインスタンス内の `AltematicaData/` へコピーします。旧 Altematica と旧 LHolo の両方にデータがある場合は Altematica が優先されます。移行元は変更しません。ゲームのバージョンごとに別のインスタンスを使っている場合、別インスタンスのファイルは対象外です。
+1. Minecraft を終了し、LeviLauncher でいつも遊んでいるインスタンスを選びます。
+2. MOD 一覧で旧版を**無効化**します。旧 Altematica と LHolo が両方ある場合は両方をオフにします。
+3. 表の ZIP をインポートし、新版だけを有効にします。移行版は `AltematicaUpgrade` と表示され、そのまま遊べます。
+4. ワールドに入り、`Insert` でキー設定、設計図、配置を確認します。
 
-**次回から** は旧版をオフにして通常版 ZIP をインポートし、新版をオンにします。`AltematicaData/` があれば、そのデータを使います。バックアップする場合はこのフォルダーを保存してください。
+初回起動時に設定、保存済みの配置、設計図を同じインスタンスの `AltematicaData/` にコピーします。両方の旧 MOD にデータがある場合は Altematica を優先します。元のファイルは残ります。別インスタンスのデータは対象外です。
 
-### v26.60.5 以前への手動移行
+### 移行後のアップデート
 
-プレリリースを試す前に、大切なワールドをバックアップしてください。通常の更新では Minecraft を終了して既存フォルダーをバックアップし、`config` と `schematics` を残してください。言語やキー設定は引き継がれます。
-
-- **旧 LHolo から**　`mods/LHolo` を丸ごと `mods` の外に移し、新版を導入します。旧フォルダーから `config` と `schematics` だけを `mods/Altematica/` にコピーします。
-- **v26.60.0 から**　`mods/Altematica/LHolo.dll` を `mods` の外に移し、新版の `Altematica.dll` と `manifest.json` を一緒に導入します。
+Minecraft を終了し、使用中の版を無効化して、新しい通常版 ZIP をインポートします。新版だけを有効にしてください。次回からは `AltematicaData/` をそのまま使うので、移行版は不要です。バックアップする場合はこのフォルダーを保存してください。
 
 ## 開発とクレジット
 
