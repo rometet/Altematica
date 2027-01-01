@@ -1,9 +1,9 @@
 {
-  "name": "${modName}",
+  "name": "Altematica",
   "entry": "${modFile}",
   "version": "${modVersion}",
   "type": "native",
   "platform": "${modPlatform}",
-  "description": "Minecraft Bedrock Windows 向け日本語対応クライアント投影 Mod / Japanese client-side projection mod",
-  "author": "Cat66"
+  "description": "Schematic projection, verification, material lists and assisted placement for Minecraft Bedrock on Windows.",
+  "author": "rometet, Cat66 and LHolo contributors"
 }

@@ -36,7 +36,7 @@ auto& logger() {
 }
 
 bool isMenuCommand(std::string_view message) {
-    constexpr std::string_view command{"lholo"};
+    std::string_view const command = message.size() == 5 ? "lholo" : "altematica";
     if (message.size() != command.size()) return false;
     for (std::size_t index = 0; index < command.size(); ++index) {
         auto character = message[index];

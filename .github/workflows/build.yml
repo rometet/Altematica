@@ -174,5 +174,5 @@ jobs:
         with:
           name: ${{ github.event.repository.name }}-${{ github.sha }}-client-windows-x64
           path: |
-            bin/LHolo/
-            !bin/LHolo/**/*.pdb
+            bin/Altematica/
+            !bin/Altematica/**/*.pdb

@@ -15,7 +15,7 @@ namespace {
 // transient hover state. The state is discarded when the menu is reopened.
 void renderNavigationContents(MenuModel& model, UiMetrics const& metrics) {
     ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_CheckMark));
-    ImGui::TextUnformatted("LHolo");
+    ImGui::TextUnformatted("Altematica");
     ImGui::PopStyleColor();
     ImGui::PushStyleColor(ImGuiCol_Text,ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
     ImGui::TextWrapped("%s",i18n::tr(i18n::TextKey::MenuTagline));

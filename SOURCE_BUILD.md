@@ -1,3 +1,18 @@
+# Altematica v26.60.0 client build
+
+Use Windows x64, Visual Studio 2022 C++ tools, LLVM 22.1.8 on PATH, xmake 3.1.x, Python 3.11+, GitHub CLI and PowerShell 7. From a clean checkout run
+
+```powershell
+xmake f -a x64 -m release -p windows --target_type=client --native_placement_qa=n --waterlogged_geometry_probe=n -y
+xmake -y LHolo
+./tools/Package-Client.ps1 -Tag v26.60.0
+python tools/verify_client_packages.py
+```
+
+The client target keeps its LHolo DLL name for compatibility with Praxis. The generated installation directory is bin/Altematica. The packager verifies the third-party source archive from the historical rc.6 release and writes both language ZIPs to dist/v26.60.0.
+
+## Historical build notes
+
 # LHolo v26.60.0-sync-v1-rc.11 client source candidate
 
 See [RELEASE_CANDIDATE.md](RELEASE_CANDIDATE.md) for the current build target and publication gates. The following instructions describe previous releases only.

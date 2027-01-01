@@ -1,17 +1,19 @@
-# LHolo | English Guide
+# Altematica | English Guide
 
-> [v26.60.0-sync-v1-rc.11](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11) is a prerelease for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [LHolo-client-windows-x64.zip](https://github.com/rometet/LHolo/releases/download/v26.60.0-sync-v1-rc.11/LHolo-client-windows-x64.zip). Keep your existing `config` and `schematics` folders when updating.
+> [v26.60.0](https://github.com/rometet/Altematica/releases/tag/v26.60.0) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.0/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
 
-[日本語 / Project Home](../README.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/LHolo/releases)
+**Upgrading from LHolo** — Close Minecraft and move the old `mods/LHolo` folder outside `mods`. Install one ZIP, then copy only `config` and `schematics` into `mods/Altematica/`. The DLL keeps its old name for Praxis. The English and Japanese downloads differ only in first-run language. Existing settings take priority. Both `Altematica` and `LHolo` open the menu in chat.
 
-**LHolo** is a client-side schematic projection and building-assistance mod for Minecraft Bedrock Edition on Windows, built on [LeviLamina Client](https://github.com/LiteLDev/LeviLamina). It supports Bedrock `.mcstructure` and Java Litematica `.litematic` files.
+[日本語 / Project Home](../README.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/Altematica/releases)
+
+**Altematica** is a client-side schematic projection and building-assistance mod for Minecraft Bedrock Edition on Windows, built on [LeviLamina Client](https://github.com/LiteLDev/LeviLamina). It supports Bedrock `.mcstructure` and Java Litematica `.litematic` files.
 
 ## Installation
 
 1. Set up the matching Windows Minecraft and LeviLamina Client versions.
-2. Download the appropriate Windows x64 client ZIP from [Releases](https://github.com/rometet/LHolo/releases).
-3. Close Minecraft, back up any existing `mods/LHolo` folder, then extract the ZIP so that `mods/LHolo/LHolo.dll` exists inside the selected Minecraft instance.
-4. Enter a world and press **`Insert`**, or type `LHolo` in chat, to open the menu.
+2. Download the appropriate Windows x64 client ZIP from [Releases](https://github.com/rometet/Altematica/releases).
+3. Close Minecraft, back up any existing `mods/Altematica` folder, then extract the ZIP so that `mods/Altematica/LHolo.dll` exists inside the selected Minecraft instance.
+4. Enter a world and press **`Insert`**, or type `Altematica` in chat, to open the menu.
 
 ## Features
 
@@ -54,7 +56,7 @@ Some storage types and servers have not been verified. Test with inexpensive ite
 
 - Disable **Vibrant Visuals** if it interferes with projected rendering.
 - The projection itself is client-only. Real block placement and item transfers are still controlled by the world/server.
-- Back up important worlds before using prereleases. Screenshots from older LHolo versions may not represent this edition's current UI.
+- Back up important worlds before using prereleases. Screenshots from older Altematica versions may not represent this edition's current UI.
 
 [Changelog](../CHANGELOG.md) · [Source/build information](../SOURCE_BUILD.md) · [License](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
 

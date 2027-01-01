@@ -93,7 +93,7 @@ LL_TYPE_INSTANCE_HOOK(LocalPlacementUseRotationHook,ll::memory::HookPriority::Hi
     const_cast<Vec2&>(player.getRotation())={request->pitch,request->yaw};
     auto const result=origin(player,isSenderAuthority); // Never retry native origin.
     if(receiverTraceCount.fetch_add(1,std::memory_order_relaxed)<128) {
-        if(auto* f=std::fopen("./mods/LHolo/flexible-placement-trace.log","ab")) {
+        if(auto* f=std::fopen("./mods/Altematica/flexible-placement-trace.log","ab")) {
             std::fprintf(f,"%llu local-receiver previousYaw=%.2f placementYaw=%.2f authority=%d result=%d cell=%d,%d,%d\n",
                 GetTickCount64(),previous.y,request->yaw,isSenderAuthority,static_cast<int>(result),
                 request->destination.x,request->destination.y,request->destination.z);

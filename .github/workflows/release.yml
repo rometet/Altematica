@@ -126,6 +126,9 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: ./tools/Package-Client.ps1 -Tag $env:RELEASE_TAG
 
+      - name: Verify both language packages
+        run: python tools/verify_client_packages.py
+
       - uses: actions/upload-artifact@v7
         with:
           name: release-candidate
@@ -149,4 +152,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          gh release upload "$RELEASE_TAG" "artifact/$RELEASE_TAG/"*.zip "artifact/$RELEASE_TAG/LHolo-BUILD_INFO.json" --clobber
+          gh release upload "$RELEASE_TAG" "artifact/$RELEASE_TAG/"*.zip "artifact/$RELEASE_TAG/Altematica-BUILD_INFO.json" --clobber

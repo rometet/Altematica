@@ -1,14 +1,14 @@
-# LHolo | 日本語ガイド
+# Altematica | 日本語ガイド
 
-> [v26.60.0-sync-v1-rc.11](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11) は Windows x64、Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 向けのプレリリースです。[導入方法](../README.md#導入方法)
+> [v26.60.0](https://github.com/rometet/Altematica/releases/tag/v26.60.0) は Windows x64、Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 向けのリリースです。[導入方法](../README.md#導入方法)
 
-[トップページ](../README.md) · [English](README_EN.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/LHolo/releases)
+[トップページ](../README.md) · [English](README_EN.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/Altematica/releases)
 
-LHolo は、Minecraft Bedrock（Windows）で設計図を表示できる LeviLamina Client 用 Mod です。`.mcstructure` と `.litematic` に対応しています。
+Altematica は、Minecraft Bedrock（Windows）で設計図を表示できる LeviLamina Client 用 Mod です。`.mcstructure` と `.litematic` に対応しています。
 
 ## まず使ってみる
 
-1. ワールドに入って **`Insert`** を押します。チャットで `LHolo` と入力しても開けます。
+1. ワールドに入って **`Insert`** を押します。チャットで `Altematica` と入力しても開けます。
 2. **「ファイル」** から `参照` を選び、設計図ファイルを読み込みます。
 3. **「配置」** で操作する投影を選択し、座標やレイヤーを調整します。
 4. **「変形」** で位置、回転、反転を調整します。
@@ -56,6 +56,6 @@ LHolo は、Minecraft Bedrock（Windows）で設計図を表示できる LeviLam
 - 実験的な操作はサーバー規約を確認し、許可された場所でのみ使用してください。
 - Minecraft 1.26.51 向けの旧ビルド（ja.x 系）は 26.60 では動作しません。対象の Minecraft バージョンに合うビルドを選んでください。
 
-より詳しい配置・検証・材料・HUD の使い方は [Praxis / LHolo 操作ガイド](OPERATION_GUIDE_JA.md) を参照してください。
+より詳しい配置・検証・材料・HUD の使い方は [Praxis / Altematica 操作ガイド](OPERATION_GUIDE_JA.md) を参照してください。
 
 [MarmieQi による原作](https://github.com/MarmieQi/LHolo)を基に rometet が開発・配布しています。[共有機能](LHoloSync.md)は任意です。

@@ -1,5 +1,11 @@
 # Changelog
 
+## Altematica v26.60.0 (2027-01-01)
+
+- rometet renamed this Windows client derived from MarmieQi/LHolo. Open the menu with Insert, Altematica or the legacy LHolo chat shortcut.
+- Choose one ZIP for first-run English or Japanese. Both include the same client DLL and preserve existing settings.
+- Install under mods/Altematica. Keep LHolo.dll for Praxis, .lholo files and the LHoloSyncServer protocol. See README for migration.
+
 ## v26.60.0-sync-v1-rc.11 (Windows x64 client candidate)
 
 - Add an optional eight-way radial menu with independent action bindings on the Hotkeys page. Hold to open and release to execute. Return to center or press Escape to cancel.

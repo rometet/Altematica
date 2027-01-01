@@ -38,6 +38,7 @@ if (get_config("target_type") or "client") == "client" then
     add_requireconfs("**.bedrockdata", {version = "v26.60.5-client.16", override = true})
 end
 add_requires("levibuildscript 0.6.1")
+add_requires("prelink v0.8.8")
 add_requires("imgui v1.91.9", {configs = {shared = false, win32 = true, dx11 = true, no_demo_windows = true}})
 add_requires("minhook v1.3.4", {configs = {shared = false}})
 add_requires("zlib v1.3.2")
@@ -160,7 +161,7 @@ target("LHolo")
     add_rules("lholo.i18n.resources")
     add_rules("@levibuildscript/linkrule")
     add_shflags("/PDBALTPATH:LHolo.pdb", {force = true})
-    add_rules("@levibuildscript/modpacker", {modVersion = "26.60.0-sync-v1-rc.11"})
+    add_rules("@levibuildscript/modpacker", {modName = "Altematica", modVersion = "26.60.0"})
     add_shflags("/DELAYLOAD:bedrock_runtime.dll", {force = true})
     add_cxflags(
         "/utf-8",
@@ -187,7 +188,7 @@ target("LHolo")
     )
     add_defines("NOMINMAX", "UNICODE")
     add_syslinks("user32", "comdlg32", "d3d11", "d3d12", "dxgi", "delayimp")
-    add_packages("levilamina", "imgui", "minhook", "zlib")
+    add_packages("levilamina", "prelink", "imgui", "minhook", "zlib")
 
     set_kind("shared")
     set_languages("c++20")
@@ -196,7 +197,7 @@ target("LHolo")
     add_includedirs("src")
 
     after_build(function (target)
-        local package_dir = path.join(os.projectdir(), "bin", target:name())
+        local package_dir = path.join(os.projectdir(), "bin", "Altematica")
         os.mkdir(package_dir)
         os.cp(path.join(os.projectdir(), "LICENSE"), path.join(package_dir, "LICENSE"))
         os.cp(path.join(os.projectdir(), "src", "vendor", "LICENSE.imgui.txt"), path.join(package_dir, "LICENSE.imgui.txt"))
@@ -598,7 +599,7 @@ target("LHoloSyncServer")
   "version": "26.60.0-sync-v1-rc.4",
   "type": "native",
   "platform": "server",
-  "description": "LHolo Integrated Sync dedicated-server plugin for BDS + LeviLamina. Server administrators install only this plugin; players update the regular LHolo client mod."
+  "description": "LHolo Integrated Sync dedicated-server plugin for BDS + LeviLamina. Server administrators install only this plugin; players update the regular Altematica client mod."
 }]]
         io.writefile(manifestfile, manifest)
     end)

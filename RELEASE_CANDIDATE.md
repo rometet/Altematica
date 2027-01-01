@@ -1,3 +1,5 @@
+> Historical LHolo release notes. For Altematica see [CHANGELOG](CHANGELOG.md) and [build instructions](SOURCE_BUILD.md).
+
 # LHolo v26.60.0-sync-v1-rc.11 実機確認
 
 ## rc.11 の操作と確認項目

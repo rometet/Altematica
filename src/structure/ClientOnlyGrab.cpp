@@ -863,7 +863,7 @@ void setClientOnlyGrabModifiers(int modifiers) {
 
 bool hasLegacyClientOnlyGrabMarker() noexcept {
     // Migration only. Never consulted during normal runtime operations.
-    constexpr auto file=L".\\mods\\LHolo\\config\\client_only_grab.enabled";
+    constexpr auto file=L".\\mods\\Altematica\\config\\client_only_grab.enabled";
     auto const flags=GetFileAttributesW(file);
     return flags!=INVALID_FILE_ATTRIBUTES && !(flags&FILE_ATTRIBUTE_DIRECTORY);
 }

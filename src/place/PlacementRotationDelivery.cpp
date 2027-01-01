@@ -56,7 +56,7 @@ namespace {
 void traceFlexibleDelivery(char const* format, ...) noexcept {
     static std::atomic_uint records{};
     if (records.fetch_add(1,std::memory_order_relaxed) >= 512) return;
-    auto* file = std::fopen("./mods/LHolo/flexible-placement-trace.log", "ab");
+    auto* file = std::fopen("./mods/Altematica/flexible-placement-trace.log", "ab");
     if (!file) return;
     std::fprintf(file,"%llu ",GetTickCount64());
     va_list args; va_start(args,format); std::vfprintf(file,format,args); va_end(args);

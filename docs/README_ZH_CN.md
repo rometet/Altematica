@@ -1,19 +1,21 @@
-# LHolo | 简体中文说明
+# Altematica | 简体中文说明
 
-> [v26.60.0-sync-v1-rc.11](https://github.com/rometet/LHolo/releases/tag/v26.60.0-sync-v1-rc.11) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的预发布版。请下载 [LHolo-client-windows-x64.zip](https://github.com/rometet/LHolo/releases/download/v26.60.0-sync-v1-rc.11/LHolo-client-windows-x64.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
+> [v26.60.0](https://github.com/rometet/Altematica/releases/tag/v26.60.0) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的正式版。请下载 [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.0/Altematica-client-windows-x64-en.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
+
+从 LHolo 迁移时，请退出游戏，将旧的 `mods/LHolo` 移到 `mods` 以外。只安装一个版本，将旧的 `config` 和 `schematics` 复制到 `mods/Altematica/`。为兼容 Praxis，DLL 仍名为 `LHolo.dll`。两个压缩包仅首次启动语言不同，已保存的语言设置优先。
 
 [日本語 / 主页](../README.md) · [English](README_EN.md)
 
-**LHolo** 是用于 Minecraft Bedrock Edition（Windows）的客户端结构投影与辅助建造 Mod，基于 [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo)。
+**Altematica** 是用于 Minecraft Bedrock Edition（Windows）的客户端结构投影与辅助建造 Mod，基于 [MarmieQi/LHolo](https://github.com/MarmieQi/LHolo)。
 
 支持读取 Bedrock `.mcstructure` 与 Java Litematica `.litematic` 文件。此版本默认使用**日语**和居中的 Praxis 风格菜单。
 
 ## 下载与安装
 
 1. 安装与游戏版本匹配的 [LeviLamina Client](https://github.com/LiteLDev/LeviLamina)。
-2. 从 [Releases](https://github.com/rometet/LHolo/releases) 下载对应版本的 Windows x64 客户端 ZIP。
-3. 关闭游戏，将压缩包里的 `LHolo` 文件夹放入当前游戏实例的 `mods/` 文件夹；更新之前先备份原有文件。
-4. 进入世界，按 **`Insert`** 或在聊天栏输入 `LHolo` 打开菜单。
+2. 从 [Releases](https://github.com/rometet/Altematica/releases) 下载对应版本的 Windows x64 客户端 ZIP。
+3. 关闭游戏，将压缩包里的 `Altematica` 文件夹放入当前游戏实例的 `mods/` 文件夹；更新之前先备份原有文件。
+4. 进入世界，按 **`Insert`** 或在聊天栏输入 `Altematica` 打开菜单。
 
 ## 主要功能
 
@@ -49,6 +51,6 @@
 - 当前预览版可能存在已知限制，请备份重要世界和物品。
 - 旧版截图不一定与当前界面一致。
 
-[更新历史](../CHANGELOG.md) · [版本发布](https://github.com/rometet/LHolo/releases) · [许可证](../LICENSE)
+[更新历史](../CHANGELOG.md) · [版本发布](https://github.com/rometet/Altematica/releases) · [许可证](../LICENSE)
 
 此版本由 rometet 独立维护。仅[共享投影](LHoloSync.md)需要安装 LHoloSyncServer。

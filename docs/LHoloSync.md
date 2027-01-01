@@ -1,3 +1,5 @@
+> Altematica は旧 LHolo クライアントを引き継いでいます。クライアントの導入先は `mods/Altematica/` です。共有用サーバー Mod の名称は `LHoloSyncServer` のままです。[現行版の導入手順](../README.md)
+
 # LHolo Integrated Sync — 導入・使い方（Minecraft Bedrock 1.26.60）
 
 LHolo Integrated Sync は、同じ **Bedrock Dedicated Server (BDS)** にいるプレイヤー同士で、LHolo の設計図とその**配置座標・回転・反転**を共有する機能です。Minecraft Java版の Syncmatica と目的は近いですが、**通信プロトコルの互換性はありません**。Java版 Syncmatica のサーバーへ接続する機能ではありません。
@@ -18,7 +20,7 @@ LHolo Integrated Sync は、同じ **Bedrock Dedicated Server (BDS)** にいる�
 
 ### ファイルの入手
 
-開発ブランチ: [feat/lholo-integrated-sync-v1](https://github.com/rometet/LHolo/tree/feat/lholo-integrated-sync-v1)。配布される場合は、次の**別々のZIP**を使います。
+開発ブランチ: [feat/lholo-integrated-sync-v1](https://github.com/rometet/Altematica/tree/feat/lholo-integrated-sync-v1)。配布される場合は、次の**別々のZIP**を使います。
 
 - プレイヤー向け: `LHolo-client-<version>.zip`（中に `LHolo/` フォルダー）
 - BDS管理者向け: `LHoloSyncServer-<version>.zip`（中に `LHoloSyncServer/` フォルダー）
