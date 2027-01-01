@@ -1,5 +1,9 @@
 # Changelog
 
+## Altematica v26.60.3 (2027-01-02)
+
+- Updated the catalog and guides to explain Easy Place, automatic material selection and optional Fast Easy Place. No gameplay changes from v26.60.2.
+
 ## Altematica v26.60.2 (2027-01-01)
 
 - Updated the lip catalog description and multilingual guides. Added a Fast Easy Place illustration and a comparison with LHolo. No gameplay changes.

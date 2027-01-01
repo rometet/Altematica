@@ -1,10 +1,28 @@
 # Altematica | English Guide
 
-Build from .litematic and .mcstructure schematics while keeping tools and food in protected hotbar slots. Fast Easy Place can send up to four placement requests per tick from one slot when conditions allow. Range Place fills nearby gaps. These experimental building helpers run client-side. Only shared schematics require LHoloSyncServer.
+## From planks to stairs without switching slots by hand
+
+Building a roof from a schematic? Aim at the next block. Easy Place picks the matching material from your inventory and helps line up the block’s orientation, even as you move between planks, stairs and slabs.
+
+For stairs and doors, Easy Place checks for a supporting face before swapping items. Protect your pickaxe and food slots to keep them out of automatic swaps.
+
+### Choose how you place blocks
+
+- Easy Place is the starting point for everyday building, especially when materials and directions change.
+- Fast Easy Place is an optional mode for repetitive walls and floors. When conditions allow, it sends up to four placement requests per tick from one slot. Actual placement rates vary.
+- Range Place fills nearby gaps in the schematic.
 
 ![Fast Easy Place · illustration](images/fast-easy-place.gif)
 
-> [v26.60.2](https://github.com/rometet/Altematica/releases/tag/v26.60.2) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.2/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
+### Place your first block
+
+1. Press Insert and load a .litematic or .mcstructure file.
+2. Select your placement, choose Easy Place and review the experimental feature prompt.
+3. Protect the slots you want to keep. Aim at a projected block and use the place control.
+
+Switch modes manually as you build. Placement assistance works client-side. Check your server’s rules before using it. Only schematic sharing requires LHoloSyncServer. Praxis adds HUD and hotkey controls.
+
+> [v26.60.3](https://github.com/rometet/Altematica/releases/tag/v26.60.3) is for Windows x64, Minecraft Bedrock 1.26.60.05 and LeviLamina Client 26.60.8. Download [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip). Keep your existing `config` and `schematics` folders when updating.
 
 **Upgrading from LHolo** — Close Minecraft and move the old `mods/LHolo` folder outside `mods`. Install one ZIP, then copy only `config` and `schematics` into `mods/Altematica/`. When upgrading from v26.60.0, close the game, move `mods/Altematica/LHolo.dll` outside the mods folder, and install the new `Altematica.dll` and manifest together. Use [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) or later for integration. The English and Japanese downloads differ only in first-run language. Existing settings take priority. Both `Altematica` and `LHolo` open the menu in chat.
 

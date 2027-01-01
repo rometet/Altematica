@@ -1,10 +1,16 @@
 # Altematica | 简体中文说明
 
-高速 Easy Place 在条件允许时可从同一快捷栏槽位每 tick 最多发送 4 次放置请求。自动选择材料时可保护工具和食物所在的槽位。范围放置能补齐附近的缺块。建造辅助无需服务端模组，仅共享投影需要 LHoloSyncServer。
+## 从木板到楼梯，交给简易放置自动切换材料
+
+瞄准投影中的目标方块，Easy Place 会从背包中选择材料并辅助调整朝向。工具和食物所在的快捷栏槽位可以锁定。建造辅助无需服务端模组，仅共享投影需要 LHoloSyncServer。
+
+### 大面积铺设地板或墙面时，可手动切换至高速放置
+
+条件允许时，同一槽位每 tick 最多发送 4 次放置请求，实际成功数量取决于服务器等因素。
 
 ![Fast Easy Place · illustration](images/fast-easy-place.gif)
 
-> [v26.60.2](https://github.com/rometet/Altematica/releases/tag/v26.60.2) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的正式版。请下载 [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.2/Altematica-client-windows-x64-en.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
+> [v26.60.3](https://github.com/rometet/Altematica/releases/tag/v26.60.3) 是适用于 Windows x64、Minecraft Bedrock 1.26.60.05 和 LeviLamina Client 26.60.8 的正式版。请下载 [Altematica-client-windows-x64-en.zip](https://github.com/rometet/Altematica/releases/download/v26.60.3/Altematica-client-windows-x64-en.zip)。升级时请保留原有的 `config` 和 `schematics` 文件夹。
 
 从 LHolo 迁移时，请退出游戏，将旧的 `mods/LHolo` 移到 `mods` 以外。只安装一个版本，将旧的 `config` 和 `schematics` 复制到 `mods/Altematica/`。从 v26.60.0 更新时，请退出游戏，将 `mods/Altematica/LHolo.dll` 移到 mods 目录以外，同时安装新版本的 `Altematica.dll` 和 manifest.json。联动需要 [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 或更高版本。两个压缩包仅首次启动语言不同，已保存的语言设置优先。
 

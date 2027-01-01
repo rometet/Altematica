@@ -162,7 +162,7 @@ target("LHolo")
     add_rules("lholo.i18n.resources")
     add_rules("@levibuildscript/linkrule")
     add_shflags("/PDBALTPATH:Altematica.pdb", {force = true})
-    add_rules("@levibuildscript/modpacker", {modName = "Altematica", modVersion = "26.60.2"})
+    add_rules("@levibuildscript/modpacker", {modName = "Altematica", modVersion = "26.60.3"})
     add_shflags("/DELAYLOAD:bedrock_runtime.dll", {force = true})
     add_cxflags(
         "/utf-8",

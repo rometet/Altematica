@@ -1,12 +1,28 @@
 # Altematica | 日本語ガイド
 
-高速 Easy Place では、条件が合えば同じホットバー枠から 1 tick に最大4回の設置要求を送れます。道具や食料の枠を保護したまま材料を自動で選べます。建築支援にサーバー側 Mod は不要です。
+## 木材から階段へ。持ち替えは簡単設置におまかせ。
+
+屋根を組むとき、板材を置いた次は階段、その次はハーフブロック。Altematica の簡単設置なら、設計図の置きたい場所を狙うと、必要なブロックを手持ちから自動で選び、向き合わせも補助します。
+
+階段やドアは、持ち替える前に支えになる面を確認。ツルハシや食料の枠は保護しておけば、材料の自動交換に使われません。
+
+## 細かな組み立てから、広い床の施工まで
+
+| 設置モード | こんな場面で |
+| --- | --- |
+| **簡単設置** | 普段の建築に。材料や向きが変わる屋根や階段を、設計図に沿って一つずつ設置。 |
+| **高速設置** | 同じ材料の壁や床に。条件が合えば、同じホットバー枠から1 tickに最大4回の設置要求を送信。 |
+| **範囲設置** | 周囲の置き残しに。範囲内で設計図に足りないブロックを補います。 |
+
+まずは簡単設置から。まとまった面を作るときだけ、高速設置に手動で切り替えられます。
+
+### 高速設置の動作例
 
 ![Fast Easy Place · illustration](images/fast-easy-place.gif)
 
 v26.60.0 から更新する場合は、ゲームを終了して `mods/Altematica/LHolo.dll` を退避し、新版の `Altematica.dll` と `manifest.json` を一緒に導入してください。Praxis 連携には [Praxis v0.1.7-rc.5](https://github.com/rometet/praxis/releases/tag/v0.1.7-rc.5) 以降が必要です。
 
-> [v26.60.2](https://github.com/rometet/Altematica/releases/tag/v26.60.2) は Windows x64、Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 向けのリリースです。[導入方法](../README.md#導入方法)
+> [v26.60.3](https://github.com/rometet/Altematica/releases/tag/v26.60.3) は Windows x64、Minecraft Bedrock 1.26.60.05、LeviLamina Client 26.60.8 向けのリリースです。[導入方法](../README.md#導入方法)
 
 [トップページ](../README.md) · [English](README_EN.md) · [简体中文](README_ZH_CN.md) · [Releases](https://github.com/rometet/Altematica/releases)
 
