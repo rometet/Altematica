@@ -150,7 +150,7 @@ void testRefillHud() {
     whole.requirements=fixture();
     visible.requirements={whole.requirements.front()};
     auto hud=std::make_shared<MaterialHudSnapshot>();
-    hud->refill.emplace();
+    hud->refill = MaterialHudSnapshot::Refill{};
     hud->refill->key.displayLayer=6;
     hud->refill->last=10;
     hud->requirements=visible.requirements;
